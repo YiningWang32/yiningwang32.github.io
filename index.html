@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yining Wang</title>
+  <meta name="description" content="Yining Wang’s desk. A browser extension, handwritten thoughts, essays and a few personal favorites.">
+  <link rel="icon" href="assets/smile.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/objects.webp" as="image">
+  <link rel="preload" href="assets/desk-colors.webp" as="image">
+  <link rel="preload" href="assets/notebook-max.webp" as="image">
+  <link rel="stylesheet" href="desk.css">
+  <script src="type.js" defer></script>
+  <script src="desk.js" defer></script>
+  <script src="writing-index.js" defer></script>
+  <script src="twin.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="home-link" href="#desk"><img src="assets/smile.svg" alt="" width="33" height="33">My desk</a>
+</header>
+<main>
+  <section id="desk">
+    <div class="intro">
+      <div class="greeting">Hello, I’m
+        <svg viewBox="0 0 40 38" aria-hidden="true"><path d="M7 9L19 22M25 3L26 16M2 28L14 30"/></svg>
+      </div>
+      <h1>Yining Wang</h1>
+      <p lang="zh-CN">你好，我是王艺凝。</p>
+    </div>
+    <nav aria-label="My desk">
+      <a href="#projects" class="computer"><i></i>Projects</a>
+      <a href="#thoughts" class="star"><i></i>Thoughts</a>
+      <a href="/blog/" class="book"><i></i>Writing</a>
+      <a href="#journey" class="travel"><i></i>Journey</a>
+      <a href="#picks" class="headphones"><i></i>Picks</a>
+      <a href="#hello" class="phone"><i></i>Say hello</a>
+    </nav>
+    <svg class="coil" viewBox="0 0 112 78" aria-hidden="true"><path d="M5 6c67 3 77 45 54 46C35 54 45 4 80 26c12 8 7 27-1 33-21 17-17-33 12-17 10 5 13 16 14 30"/></svg>
+    <svg class="marks" viewBox="0 0 62 38" aria-hidden="true"><path d="M4 32 20 9 14 32 35 6 30 29 55 5"/></svg>
+  </section>
+  <div id="pages" hidden>
+    <nav aria-label="Sections"></nav>
+    <section id="projects" class="computer">
+      <div class="title"><i></i><h1>Projects</h1></div>
+      <article>
+        <small>Browser extension</small>
+        <h2>OnePage Focus</h2>
+        <p>During finals, I opened Bilibili to find a probability lecture. Before I’d typed a word, a recommended video caught my eye. By the time I looked up, I’d lost the afternoon.</p>
+        <p>I still needed the lectures. So I built an extension that turns the Bilibili and Xiaohongshu homepages into a single search box. Once I find my lecture, I can lock myself to that tab until I’m ready to leave.</p>
+        <a class="search" href="https://github.com/YiningWang32/OnePageFocus"><img src="assets/search.png" width="1040" height="116" alt="OnePage Focus search box with a query for conditional probability"></a>
+        <a href="https://github.com/YiningWang32/OnePageFocus" target="_blank" rel="noopener">Code and installation guide ↗</a>
+        <figure id="demo">
+          <video controls playsinline preload="none" poster="assets/onepage-cover.jpg" width="1280" height="720" aria-label="OnePage Focus demo">
+            <source src="assets/onepage-focus.mp4" type="video/mp4">
+            <track kind="subtitles" src="assets/onepage-en.vtt" srclang="en" label="English" default>
+          </video>
+          <figcaption>OnePage Focus demo · 2 min 45 sec · Mandarin with English subtitles</figcaption>
+        </figure>
+      </article>
+    </section>
+    <section id="thoughts" class="star">
+      <div class="title"><i></i><h1>Thoughts</h1></div>
+      <div class="notes">
+        <article id="going-first">
+          <h2>Going first</h2>
+          <p>You don’t have to be fully prepared to start.</p>
+        </article>
+        <article id="connecting-dots">
+          <blockquote>“You can’t connect the dots looking forward; you can only connect them looking backwards.”</blockquote>
+          <a href="https://news.stanford.edu/stories/2005/06/youve-got-find-love-jobs-says">— Steve Jobs</a>
+        </article>
+        <article id="attention">
+          <h2>The best thing about AI?</h2>
+          <p>I can use it to reclaim my attention.</p>
+        </article>
+        <article id="curiosity">
+          <h2>What matters most in the age of AI?</h2>
+          <ul>
+            <li>Curiosity</li>
+            <li>Good judgment</li>
+            <li>A willingness to get your hands dirty</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section id="writing" class="book">
+      <div class="title"><i></i><h1>Writing</h1></div>
+      <article class="essay">
+        <small><time datetime="2026-12-26">December 26, 2026</time> · English excerpt adapted from my Chinese essay</small>
+        <h2>Save a few tokens for curiosity</h2>
+        <p>Say your AI allowance is just enough to finish everything you have to do. How many tokens does that leave for the thing nobody, including you, saw coming?</p>
+        <p>Zero.</p>
+        <p>There’s a word I like in <em>Scarcity</em>. Slack. It’s the little bit of room you leave yourself when you have enough to spare. The same goes for tokens.</p>
+        <p>With a little slack, I can try something before I’ve figured out what it’s good for. I can follow a hunch and see where it goes.</p>
+        <p>I’d happily close my laptop and go outside with tokens left over. I just don’t want to spend every last one on my to-do list. I want to save a few for curiosity.</p>
+        <footer>Yining Wang</footer>
+        <a class="original" href="https://mp.weixin.qq.com/s/56qmIRPDfmxdbAlHHeOAOw" target="_blank" rel="noopener">WeChat edition</a> · <a href="/blog/astra-ultra/">Chinese manuscript</a> · <a href="/blog/">All writing</a>
+      </article>
+    </section>
+    <section id="journey" class="travel">
+      <div class="title"><i></i><h1>Journey</h1></div>
+      <div class="timeline">
+        <svg viewBox="0 0 600 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path id="route" pathLength="1" d="M90 90 C55 325 500 220 510 470 C520 667 324 695 206 719 C66 747 138 628 205 678 C272 728 92 755 90 870"/>
+          <use href="#route" class="ink"/>
+        </svg>
+        <article>
+          <h2>Jiangsu · Zhangjiagang</h2>
+          <p>My hometown. The first dot on my map.</p>
+        </article>
+        <article>
+          <h2>Jiangsu · Nanjing</h2>
+          <p>I study at <a href="https://www.nju.edu.cn/en/" target="_blank" rel="noopener">Nanjing University</a>.</p>
+        </article>
+        <article>
+          <h2>Where next?</h2>
+          <p>I’ll connect the dots looking back.</p>
+        </article>
+      </div>
+    </section>
+    <section id="picks" class="headphones">
+      <div class="title"><i></i><h1>Picks</h1></div>
+      <article id="self-as-method">
+        <small>Book · Xiang Biao in conversation with Wu Qi</small>
+        <h2>Self as Method</h2>
+        <p>This book gives you so many new ways to look at the world and at yourself.</p>
+      </article>
+      <article id="qing-dao-kuai-ma">
+        <small>Podcast · In Mandarin</small>
+        <h2><a href="https://podcasts.apple.com/us/podcast/%E8%BD%BB%E5%88%80%E5%BF%AB%E9%A9%AC/id1680510644" target="_blank" rel="noopener">Qing Dao Kuai Ma</a></h2>
+        <p>A podcast about what matters to young people. Together, we get to know the world, the people in it, and ourselves.</p>
+      </article>
+      <article id="whynottv">
+        <small>Podcast · Tairan He</small>
+        <h2><a href="https://tairanhe.com/podcast_en" target="_blank" rel="noopener">WhynotTV</a></h2>
+        <p>I love Tairan He’s calm, unhurried style. He’ll pick up on one small detail and dig deeper with each follow-up.</p>
+      </article>
+      <article id="la-la-land">
+        <small>Film · Damien Chazelle</small>
+        <h2>La La Land</h2>
+        <p>I love the soundtrack and that dance above L.A. at dusk, when the sky is still pink and the city lights are already on.</p>
+      </article>
+    </section>
+    <section id="hello" class="phone">
+      <div class="title"><i></i><h1>Say hello</h1></div>
+      <div class="socials">
+        <a href="https://xhslink.cn/o/g5iKmFcuNr" target="_blank" rel="noopener">Xiaohongshu <span>@N1ng ↗</span></a>
+        <div>Douyin <span lang="zh-CN">提拉柠苏的随想</span></div>
+        <a href="https://mp.weixin.qq.com/s/56qmIRPDfmxdbAlHHeOAOw" target="_blank" rel="noopener" aria-label="Read a post from my WeChat official account, 提拉柠苏">WeChat <span lang="zh-CN">提拉柠苏 ↗</span></a>
+        <a href="mailto:erinwang2007@163.com">Email <span>erinwang2007@163.com ↗</span></a>
+      </div>
+      <article class="chat">
+        <h2>Ask my desk</h2>
+        <div id="conversation" role="log" aria-label="Conversation"></div>
+        <div class="prompts">
+          <button>What have you written?</button>
+          <button>Watch the demo</button>
+          <button>What’s “going first”?</button>
+          <button>Recommend a podcast</button>
+        </div>
+        <form>
+          <input aria-label="Your question" placeholder="Ask about my desk…" required maxlength="400">
+          <button>Ask</button>
+        </form>
+        <p id="chat-status" role="status">AI can make mistakes.</p>
+      </article>
+    </section>
+  </div>
+</main>
+</body>
+</html>
