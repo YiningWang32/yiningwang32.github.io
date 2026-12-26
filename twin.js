@@ -1,5 +1,7 @@
 const chat = document.querySelector('.chat')
 const chatStatus = chat.querySelector('#chat-status')
+const currentStatus = document.querySelector('#now span').textContent
+const noteStatus = chatStatus.textContent
 const conversation = chat.querySelector('#conversation')
 const form = chat.querySelector('form')
 const question = form.querySelector('input')
@@ -54,9 +56,17 @@ function findNote(text) {
   const writing = ['All writing','/blog/']
   const focus = ['OnePage Focus transcript','/blog/onepage-focus/']
   const podcast = ['My WhynotTV post','/blog/whynottv/']
-  const profile = ['Xiaohongshu · @N1ng',document.querySelector('.socials a').href]
-  if (/what (are you|is yining) (most |currently )?curious about|你.*(对什么好奇|好奇什么)/i.test(text)) {
-    return {text:'I haven’t written down an answer to that. You can browse my recent work here.', links:[writing], exact:true}
+  const profile = ['Xiaohongshu · @N1ng',document.querySelector('.socials a[href*="xhslink.cn"]').href]
+  const chinese = /[\u3400-\u9fff]/.test(text)
+  if (/coffee|grab a cup|make friends|alumn|xianlin|gulou|咖啡|约聊|交朋友|校友|仙林|鼓楼|约个?时间聊/i.test(text)) {
+    return {text:chinese ? '在校同学、校友和各行各业的朋友都欢迎！我在南大仙林校区，可以发邮件告诉我你是谁、什么时候有空、想聊什么。' : 'I’m on NJU’s Xianlin campus. Students, alumni and friends from every field are welcome. Tell me a little about yourself, when you’re free and what you’d like to chat about.', links:[['Chat','#coffee'],['Email me',email]], exact:true}
+  }
+  if (/^now\b|you (up to|working on|busy with|doing (now|lately|these days))|final exams?|(?:最近|现在).*(忙|做|干|准备)|近况|期末考试/i.test(text)) {
+    return {text:chinese ? '正在冲刺期末！' : currentStatus, links:[['Now','#now']], exact:true}
+  }
+  if (/what (are you|is yining) (most |currently )?curious about|your interests|what.*(chat|talk) about|感兴趣|兴趣|好奇什么|对什么好奇|聊什么/i.test(text)) {
+    const interests = [...document.querySelectorAll('#interests li')].map(li => li.textContent).join('. ') + '.'
+    return {text:chinese ? '我对 AI 产品、设计、跨境电商和产品出海感兴趣。也可以聊专业选择、教育社会学、跨文化交流、自媒体、信息源、文科生转码、vibe coding 和日常 AI 工作流。' : interests, links:[['Chat','#coffee']], exact:true}
   }
   if (/astra ultra|cannon|mosquito|token|slack|scarcity|大炮|蚊子|余闲|稀缺|公众号.*(文章|写)|wechat.*(post|essay|article)/i.test(text)) {
     return {text:stories.slack, links:[['Astra Ultra','/blog/astra-ultra/'], ['English excerpt','#writing'], ['WeChat edition',document.querySelector('.original').href]]}
@@ -73,8 +83,7 @@ function findNote(text) {
   const picks = [
     [/\bbooks?\b|reading|xiang biao|wu qi|self as method|把自己作为方法|推荐.*书/i, 'self-as-method', 'https://link.springer.com/book/10.1007/978-981-19-4953-1'],
     [/qing dao|qingdao|轻刀快马/i, 'qing-dao-kuai-ma'],
-    [/whynot|why not\s?tv|tairan|何泰然/i, 'whynottv'],
-    [/film|movie|la la land|soundtrack|爱乐之城|电影|配乐/i, 'la-la-land', 'https://www.lionsgate.com/movies/la-la-land']
+    [/whynot|why not\s?tv|tairan|何泰然/i, 'whynottv']
   ]
   let matches = /scarcity|稀缺/i.test(text) ? [] : picks.filter(([pattern]) => pattern.test(text))
   if (!matches.length && /podcast|listen|播客/i.test(text)) {
@@ -97,7 +106,7 @@ function findNote(text) {
     }
     const summary = matches.length === 2 && matches[0] === picks[1] && matches[1] === picks[2]
       ? 'For conversations about being young, I’d pick Qing Dao Kuai Ma. For AI, I’d start with WhynotTV. I love how Tairan He keeps digging into one detail at a time.'
-      : 'I’ve picked a book, two podcasts and a film. Ask me about any of them.'
+      : 'I’ve picked a book and two podcasts. Ask me about any of them.'
     return {text:summary, links, exact:true}
   }
   const contribute = /contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)
@@ -106,14 +115,14 @@ function findNote(text) {
     const github = ['GitHub & setup',document.querySelector('#projects a').href]
     const links = [['Watch the demo','#demo'], focus, ['OnePage Focus','#projects'], github]
     if (contribute) {
-      return {text:stories.contribute, links:[github, ['Email me',document.querySelector('.socials a[href^="mailto:"]').href]]}
+      return {text:stories.contribute, links:[github, ['Email me',email]]}
     }
     if (install) return {text:stories.install, links}
     if (/demo|video|演示/i.test(text)) return {text:document.querySelector('#demo figcaption').textContent, links, exact:true}
     const why = /why|inspir|motivat|为什么|为啥|初衷/i.test(text)
     return {text:why ? stories.whyFocus : stories.howFocus, links}
   }
-  if (/writ(e|ing|ten)|essay|article|blog|posts?|公众号|文章|博客|帖子|笔记|写过|小红书.*(发|写)/i.test(text)) {
+  if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|公众号|文章|博客|帖子|笔记|写过|小红书.*(发|写)/i.test(text)) {
     const links = blog.map(article => [article.title,'/blog/' + article.slug + '/'])
     return {text:'I write in Chinese, with a short English summary for each piece. Here’s a selection.', links:[writing,...links,profile], exact:true}
   }
@@ -145,12 +154,13 @@ function findNote(text) {
 }
 
 function showNote(note) {
-  if (!note) return message('I couldn’t find that in my notes. Try asking about a project, a podcast or a place.', 'note')
+  if (!note) return message('I couldn’t find that in my notes. You can email me using the link on your question.', 'note')
   addSources(message(note.text, 'note'), note.links)
 }
 
 async function ask(text) {
-  message(text, 'question')
+  const bubble = message(text, 'question')
+  addSources(bubble, [[/[\u3400-\u9fff]/.test(text) ? '把这条问题发邮件给艺凝' : 'Email Yining this question', email + '?subject=Ask%20my%20desk&body=' + encodeURIComponent(text)]])
   const note = findNote(text)
   if (!live || note?.exact) return showNote(note)
   const answer = message('Thinking…', 'reply')
@@ -158,7 +168,8 @@ async function ask(text) {
   for (const button of buttons) button.disabled = true
   try {
     if (!model) {
-      const pages = [...document.querySelectorAll('#pages section:not(#hello)')].map(section => section.textContent.trim())
+      const pages = [...document.querySelectorAll('#pages section:not(#coffee)')].map(section => section.textContent.trim())
+      pages.push(currentStatus)
       const bio = [...pages, ...blog.map(a=>a.title + '\n' + a.summary), ...Object.values(stories)].join('\n')
       answer.textContent = 'Starting on-device AI…'
       model = await LanguageModel.create({
@@ -183,7 +194,7 @@ async function ask(text) {
     model?.destroy()
     model = null
     live = false
-    chatStatus.textContent = 'AI can make mistakes.'
+    chatStatus.textContent = noteStatus
     showNote(note)
   } finally {
     for (const button of buttons) button.disabled = false
@@ -203,12 +214,13 @@ form.onsubmit = event => {
 }
 
 async function checkAI() {
-  if (location.hash !== '#hello') return
+  if (chat.closest('section').hidden) return
   window.removeEventListener('hashchange', checkAI)
   if (!window.LanguageModel) return
   const state = await LanguageModel.availability(options).catch(() => 'unavailable')
   if (state === 'unavailable') return
   live = true
+  chatStatus.textContent = 'On-device AI can make mistakes.'
   if (state !== 'available') {
     chatStatus.textContent += ' The first AI reply requires a large model download on this device.'
   }

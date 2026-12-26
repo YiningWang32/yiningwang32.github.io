@@ -15,6 +15,7 @@ function place(item, x, y) {
 }
 
 function makeDraggable(item) {
+  const canStack = stack && home.contains(item)
   let moved = false
   let x = 0, y = 0, frame, wobble
 
@@ -25,7 +26,7 @@ function makeDraggable(item) {
   }
 
   function release(vx, vy) {
-    if (stack) {
+    if (canStack) {
       place(item, item.offsetLeft + x, item.offsetTop + y)
       translate(0, 0)
     }
@@ -33,8 +34,8 @@ function makeDraggable(item) {
 
     wobble = item.firstElementChild.animate([
       {scale:'1'}, {scale:'1.085 .91'}, {scale:'.96 1.045'}, {scale:'1.015 .985'}, {scale:'1'}
-    ], {duration:stack ? 350 : 560, easing:'ease-in-out'})
-    if (stack) return
+    ], {duration:canStack ? 350 : 560, easing:'ease-in-out'})
+    if (canStack) return
 
     // Damped spring in seconds. Long throws need more damping near the desk edges.
     const dx = x, dy = y
@@ -54,7 +55,7 @@ function makeDraggable(item) {
 
   item.draggable = false
   item.onpointerdown = start => {
-    if (!start.isPrimary || start.button !== 0) return
+    if (!start.isPrimary || start.button !== 0 || start.target.closest('.notes a')) return
     cancelAnimationFrame(frame)
     wobble?.cancel()
     moved = false
@@ -118,6 +119,57 @@ for (const item of objects) {
   nav.append(link)
 }
 
+function peelNote(note, peeled) {
+  note.classList.toggle('peeled', peeled)
+  note.title = peeled ? 'Put the note back' : 'Peel off the note'
+  const button = note.querySelector('button')
+  button.setAttribute('aria-label', peeled ? button.textContent.trim() + ' Put the note back' : button.dataset.label)
+}
+
+for (const note of document.querySelectorAll('.sticky')) {
+  makeDraggable(note)
+  const button = note.querySelector('button')
+  button.dataset.label = button.getAttribute('aria-label')
+  const corner = note.querySelector('.corner')
+  note.addEventListener('click', event => {
+    if (event.defaultPrevented || event.target === corner || event.target.closest('a')) return
+    peelNote(note, !note.classList.contains('peeled'))
+  })
+
+  // Only the folded corner pulls the paper away. The rest can still be dragged.
+  corner.onpointerdown = start => {
+    if (!start.isPrimary || start.button !== 0) return
+    start.stopPropagation()
+    corner.setPointerCapture(start.pointerId)
+    const fold = parseFloat(getComputedStyle(note).getPropertyValue('--peel'))
+    let distance = 0
+    corner.onpointermove = event => {
+      distance = (start.clientX - event.clientX + start.clientY - event.clientY) / (note.offsetWidth + note.offsetHeight)
+      if (reducedMotion.matches) return
+      note.classList.add('pulling')
+      note.style.setProperty('--peel', Math.min(190, fold + Math.max(0, distance) * (200 - fold)) + '%')
+    }
+    corner.onpointerup = event => {
+      const tapped = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 6
+      if (tapped || distance > .22) peelNote(note, true)
+    }
+    corner.onlostpointercapture = () => {
+      note.classList.remove('pulling')
+      note.style.removeProperty('--peel')
+      corner.onpointermove = null
+    }
+  }
+}
+
+const email = document.querySelector('.socials a[href^="mailto:"]').href
+const invitation = document.getElementById('invitation')
+invitation.onsubmit = event => {
+  event.preventDefault()
+  const {intro, when, topic} = invitation.elements
+  const body = ['About me: ' + intro.value.trim(), 'Availability: ' + when.value.trim(), 'Topic: ' + topic.value.trim()]
+  location.href = email + '?subject=Coffee%20Chat&body=' + encodeURIComponent(body.join('\r\n\r\n'))
+}
+
 const journey = document.querySelector('#journey')
 const trail = journey.querySelector('.timeline')
 const ink = trail.querySelector('.ink')
@@ -136,6 +188,7 @@ reducedMotion.addEventListener('change', drawJourney)
 
 function showPage() {
   const target = document.getElementById(location.hash.slice(1))
+  if (target?.classList.contains('sticky')) peelNote(target, false)
   const active = target?.closest('#pages > section')
   home.hidden = Boolean(active)
   pages.hidden = !active
