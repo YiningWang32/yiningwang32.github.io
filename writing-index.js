@@ -1,6 +1,11 @@
 // Generated from posts by build-blog.cjs
 const blog = [
   {
+    "slug": "it-took-me-almost-a-year-to-take-ielts",
+    "title": "It took me almost a year to take IELTS",
+    "summary": "I scored 5 in listening and 5.5 in reading on my first IELTS mock test in January. By the time I sat the exam in December, the hardest part had been getting past my fear of not being good enough."
+  },
+  {
     "slug": "astra-ultra",
     "title": "Why I’d use a cannon to swat a mosquito",
     "summary": "If your AI budget covers everything on your to-do list, how much is left for the weird idea you just had? Exactly zero. That’s the thinking behind my Astra Ultra theory. I want a few tokens left over for curiosity."
