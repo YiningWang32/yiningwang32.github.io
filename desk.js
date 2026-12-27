@@ -120,22 +120,61 @@ for (const item of objects) {
 }
 
 const writing = document.querySelector('#writing')
-if (blog.length) writing.querySelector('.blank').remove()
-for (const post of blog) {
-  const article = document.createElement('article')
-  const category = document.createElement('small')
-  category.textContent = post.category
-  const heading = document.createElement('h2')
-  const link = document.createElement('a')
-  link.href = 'blog/' + post.slug + '/' + (location.protocol === 'file:' ? 'index.html' : '')
-  link.textContent = post.title
-  if (post.slug === 'it-took-me-almost-a-year-to-take-ielts') {
-    article.className = 'ielts'
-    document.querySelector('#going-first .restore a').href = link.getAttribute('href')
+if (blog.length) {
+  writing.querySelector('.blank').remove()
+  const topics = writing.querySelector('.topics')
+  const original = 'it-took-me-almost-a-year-to-take-ielts'
+  // The first essay predates the dated index. Use its original publication date.
+  const posts = blog.map(post => post.slug === original
+    ? {...post,date:post.date || '2026-12-21',category:post.category === 'Essay' ? 'Life' : post.category}
+    : post).sort((a,b) => (b.date || '').localeCompare(a.date || ''))
+  const stamp = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
+  let group
+  for (const post of posts) {
+    const year = post.date?.slice(0,4) || 'Undated'
+    if (year !== group?.firstChild.textContent) {
+      group = document.createElement('div')
+      group.className = 'year'
+      const label = document.createElement('h2')
+      label.textContent = year
+      group.append(label)
+      writing.append(group)
+    }
+    const article = document.createElement('article')
+    article.dataset.topic = post.category
+    const date = document.createElement('time')
+    if (post.date) {
+      date.dateTime = post.date
+      date.textContent = stamp.format(new Date(post.date))
+    }
+    const heading = document.createElement('h3')
+    const link = document.createElement('a')
+    link.href = 'blog/' + post.slug + '/' + (location.protocol === 'file:' ? 'index.html' : '')
+    link.textContent = post.title
+    if (/\p{Script=Han}/u.test(post.title)) link.lang = 'zh-CN'
+    if (post.slug === original) {
+      article.className = 'ielts'
+      document.querySelector('#going-first .restore a').href = link.getAttribute('href')
+    }
+    heading.append(link)
+    const tag = document.createElement('small')
+    tag.textContent = post.category
+    article.append(date,heading,tag)
+    group.append(article)
   }
-  heading.append(link)
-  article.append(category, heading)
-  writing.append(article)
+  const categories = ['Build','Ideas','Life','Travel'].filter(name => posts.some(post => post.category === name))
+  topics.hidden = categories.length < 2
+  for (const name of ['All',...categories]) {
+    const button = document.createElement('button')
+    button.textContent = name
+    button.setAttribute('aria-pressed',name === 'All')
+    button.onclick = () => {
+      for (const item of topics.children) item.setAttribute('aria-pressed',item === button)
+      for (const row of writing.querySelectorAll('article')) row.hidden = name !== 'All' && row.dataset.topic !== name
+      for (const year of writing.querySelectorAll('.year')) year.hidden = !year.querySelector('article:not([hidden])')
+    }
+    topics.append(button)
+  }
 }
 
 function peelNote(note, peeled) {
@@ -154,14 +193,14 @@ for (const note of document.querySelectorAll('.sticky')) {
   note.onpointerdown = event => { press = event }
   note.addEventListener('click', event => {
     if (event.defaultPrevented || event.target === corner || event.target.closest('a')) return
-    if (event.detail && press && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 6) return
+    // A tap can target the paper after the folded corner disappears on pointerup.
+    if (event.detail && press && (press.target === corner || Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 6)) return
     peelNote(note, !note.classList.contains('peeled'))
   })
 
   // Only the folded corner follows the pointer.
   corner.onpointerdown = start => {
     if (!start.isPrimary || start.button !== 0) return
-    start.stopPropagation()
     corner.setPointerCapture(start.pointerId)
     const fold = parseFloat(getComputedStyle(note).getPropertyValue('--peel'))
     let distance = 0

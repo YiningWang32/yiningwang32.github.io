@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1# 没有token的CS学生应当立即退学？已严肃学习！ · Yining Wang</title>
+  <meta name="description" content="1# 没有token的CS学生应当立即退学？已严肃学习！">
+  <link rel="icon" href="../../assets/smile.svg">
+  <link rel="stylesheet" href="../../desk.css">
+  <link rel="stylesheet" href="../blog.css">
+</head>
+<body class="reading">
+  <header>
+    <a class="home-link" href="../../index.html"><img src="../../assets/smile.svg" alt="" width="33" height="33">My desk</a>
+  </header>
+  <main id="pages">
+    <nav aria-label="Sections">
+      <a href="../../index.html#projects">Projects</a>
+      <a href="../../index.html#thoughts">Thoughts</a>
+      <a href="../../index.html#writing" aria-current="page">Writing</a>
+      <a href="../../index.html#journey">Journey</a>
+      <a href="../../index.html#picks">Picks</a>
+      <a href="../../index.html#coffee">Chat</a>
+    </nav>
+    <article class="reader" lang="zh-CN">
+      <small>Build · Yining Wang · 2026-09-06</small>
+      <h1>1# 没有token的CS学生应当立即退学？已严肃学习！</h1>
+      
+      
+      <div class="refs"><a href="https://mp.weixin.qq.com/s/0GabWmu76MMkvbTM6u18XQ" target="_blank" rel="noopener">Read on WeChat</a></div>
+      <div lang="zh-CN"><p>生成式软件工程学习笔记01 · NJU 26 秋</p>
+<hr>
+<p>写在前面：笔者非纯血CS背景，是文科生转AI（谁说不是呢😃），因此，写笔记会更加关注自己&quot;跳一跳能够得着&quot;的知识，并且结合AI给的内容尽力延伸。</p>
+<p>在我摸索AI的过程中，我感受到了一层&quot;厚障壁&quot;和自己的畏难情绪。但没关系，我们可以以人为师。蒋炎岩老师的这门课是非常好的学习资源，所以我会把我学习这门课所有的笔记开源。</p>
+<p>本笔记适合非技术背景的人阅读，也非常欢迎技术背景的人批评指正。欢迎在留言区与我交流！</p>
+<h2>▍绪论</h2>
+<p>大家都看到了这张火出圈的 PPT 截图：</p>
+<p>注意，这门课的 slides 都是 AI 生成的 html，能看出来有些内容的 AI 味很重，不过总体质量还是很高的。</p>
+<h2>这套 slides 如何工作？</h2>
+<ul>
+<li>文本是 source of truth：你看到的其他模态都是 AIGC。</li>
+<li>完整讲义提供上下文 → 选中的 snippet（n.小片；片段）划定边界 → Agent 扩写 → Markdown slides → 浏览器渲染。</li>
+<li>生成内容统一标记为 aigc；逻辑改变时修改源码，图片、网页和视频切片都可以重新生成。</li>
+</ul>
+<p>注：AI 时代，HTML 应该把PPT 取代掉。我虽收藏了张咋啦（ZaraZhang）的 frontend-slides skill，但还是觉得做出来的效果不太满意，打算学蒋老师的方法做做看。大家可以分享一下自己是怎么做的吗？</p>
+<p>课程目标：不是考高分，而是你能够做出什么项目。例如，结课之后你能够在简历上写：在《生成式软件工程》课程中，实现了 A、B、C、D 项目（附上 github 链接）。</p>
+<p>一些思考：AI 时代，学习效率提升是完全可行的。那些学习效率是你 100 倍的人，简历会是什么样的？</p>
+<p>你到大学结束，简历上能写什么？它能不能带你去一个更好的地方？</p>
+<h2>▍01 · 从 LLM 到 Agent</h2>
+<ul>
+<li>LLM：本质上是一个根据上下文预测下一个 token 概率的模型。（注：可以简单理解为“预测下一个 token 是什么”）</li>
+<li>从 ChatGPT 到 Agent：ReAct 型 Agent（注：ReAct = Reason + Act，推理 + 行动，能帮你做事情的助理）——WorkBuddy、Codex。</li>
+<li>不止 Next token：diffusion module。（注：从噪声 / 不完整状态出发，反复修正得到结果）</li>
+</ul>
+<h2>▍02 · 使用 Agents：普通人视角</h2>
+<p>原则：现在开始用、随时用。想象力是上限。</p>
+<ul>
+<li>Example 1 · 蒋老师上操作系统这门课</li>
+</ul>
+<p>– U 盘里装一个 Linux 操作系统，插上就直接能用。</p>
+<p>– Debian on USB：安装全由 AI 完成，并且在 QEMU 中运行验证（模拟器验证是点睛之笔）。</p>
+<p>– 终端、nvim（注：Neovim，可以在终端里使用的代码编辑器）的现代配置，全部由自然语言完成。</p>
+<p>– 人带着 AI，做 AI 做不到的事情。</p>
+<p>注：目前，操作系统是我的知识盲区，附上一张知识表，大家可以自行查阅不懂的地方：</p>
+<p>电脑</p>
+<p>├─ 硬件</p>
+<p>└─ 软件</p>
+<p>└─ 操作系统</p>
+<p>├─ Windows</p>
+<p>├─ macOS</p>
+<p>└─ Linux</p>
+<p>├─ Debian</p>
+<p>│　└─ 终端</p>
+<p>│　　├─ 命令：ls / cat / btop ...</p>
+<p>│　　└─ nvim</p>
+<p>├─ Ubuntu</p>
+<p>└─ Arch</p>
+<p>另外，QEMU 是这样的：</p>
+<p>QEMU → 虚拟出一台电脑 → 可以运行 Linux</p>
+<p>终端命令不懂？可以学 MIT 的 missing semester，也可以直接问 AI！</p>
+<p>彻底颠覆了计算机中&quot;学习曲线太陡，不想用&quot;的瓶颈。谁掌握了 AI，谁就掌握了暴增的学习效率：先用好、再理解原理。</p>
+<ul>
+<li>Example 2 · db-query skill</li>
+</ul>
+<p>– 数据库里包含了所有已回复过的邮件，Agent 自动已读 + 草拟回复。</p>
+<p>– 通知推送到 Apple Reminders。</p>
+<p>– 可以通过 Reminders 给 Agent 发指令，而不是通过 Telegram 聊天控制。</p>
+<ul>
+<li>Example 3 · 读书、读论文</li>
+</ul>
+<p>– 要读前沿论文，不要做只看微信公众号的老登……</p>
+<p>– AI 读 B 站：给一个 BV ID，总结成图文时间轴。让 AI 把我已经知道的东西去掉，几分钟之内看完两小时的视频。</p>
+<p>注：Example 2、3 都适合大家去尝试搭一下。其中，如何让 AI 知道&quot;我已经知道&quot;的东西，需要探索。</p>
+<h2>▍03 · 从白板 Agent 到完整生态</h2>
+<ul>
+<li>skillhub：白板的插件生态。（注：Agent 本身只是一个&quot;空白的大脑&quot;，skill 就像一个个可以安装的技能 / 插件，让它学会搜索、写代码、处理邮件等具体事情）</li>
+<li>AI 时代，浏览器值得重构。</li>
+</ul>
+<p>– Pre-LLM 时代：F12。（注：以前普通人没办法让浏览器做更复杂的事情，往往需要程序员打开开发者工具 F12，写代码、调试和操作网页）</p>
+<p>– AI 时代的普通人：Chrome 是非常强大的工具。能力走通以后，可以沉淀成脚本。（注：现在不一定要自己写代码，可以直接让 AI 帮你操作浏览器；一旦某个操作流程跑通了，就可以把它保存成脚本，以后自动重复执行）</p>
+<ul>
+<li>信息源——处理系统（各种各样的 skill）——有用的知识（呼应上文的Example3）</li>
+<li>工作流：录屏你的一天，让 AI 自动改进流程。（注：把自己一天的工作过程录下来，让 AI 观察&quot;我每天到底在干什么&quot;，然后找出重复、低效的步骤，并尝试自动化 / 优化）</li>
+<li>不理解旧时代的人类，为什么能够心安理得做重复的事情。</li>
+</ul>
+<h2>▍04 · CS 学生 &amp; CS professional</h2>
+<ul>
+<li>CS 学生：知道编程的能力界限在哪里。把需求编译好——什么东西应该是 skill，什么应该代码复用。</li>
+<li>CS professional：知道边界在哪里，什么是最舒服的流程——例如蒋炎岩现场造工具：一张试卷摁一次回车键，AI 结算学生得分。</li>
+<li>Quiz：怎么偷文件？</li>
+</ul>
+<p>示例破解方法：QRgen——用 Excel 算 QR code。</p>
+<p>– CS学生学过操作系统、计算机网络——因此，CS学生知道完成任务需要的组件是什么。</p>
+<p>Everything is Code.</p>
+<h2>▍05 · 谈谈软件工程</h2>
+<p>软件工程研究的是&quot;怎么让工程不失败&quot;。MVP（最小可行产品）是其中一个重要思想。</p>
+<p>回到刚才的 QRgen 例子：</p>
+<ul>
+<li>Agent 能生成，但很容易产生难以维护的 AI slop。</li>
+<li>需要的是一个好的架构：生成中间语言，既对 Python 友好，又对 Excel 友好。</li>
+<li>Intent → Spec → Impl：</li>
+</ul>
+<p>– Intention（意图）。</p>
+<p>– Specification（规格）：不同的选择——比如界面、数据库有哪些列、选 key-value 还是关系型数据库。</p>
+<p>– Implementation（实现）。</p>
+<p>这三者之间存在 Gap。模型如何补 Gap？——AI 靠的是猜。</p>
+<p>生成式软件工程，就是把一件大事，在人和工具的共同协作下做成。</p>
+<p>软件工程 = 技术 +【人类学、社会学、管理学】（注：在&quot;生成式软件工程&quot;中，【】这部分变成了 AI）</p>
+<p>既然 AI 是一个好的做题家，那么好的品味也可能可以被训练出来。</p>
+<h2>▍06 · 课后 Discussion：如何设计 ehall.nju.edu.cn？</h2>
+<p>AI 味很重的 PPT 里，写了这七条原则：</p>
+<ul>
+<li>首先是权责、队列与例外处理系统，然后才是网页。</li>
+<li>按&quot;学生要办成的事&quot;组织 journey，而不是照搬学校组织架构。</li>
+<li>每份权威数据、每个状态转换，都必须有明确 owner。</li>
+<li>稳定内核：身份 / 授权、工作流状态机、审计与事件日志。</li>
+<li>易变部分：部门拥有的版本化规则、表单和界面；制度变化不应复制整条流程。</li>
+<li>把重试、撤回、申诉、人工接管当作主流程设计，而不是异常补丁。</li>
+<li>先让一个事务形成可观测、可回滚的纵切片，再逐步放量。</li>
+</ul>
+<p>（下面是AI写的）</p>
+<p>这段其实可以浓缩成一句人话：</p>
+<p>不要先想&quot;ehall 网页应该长什么样&quot;，而要先想&quot;一个学生来办一件事，这件事在学校内部究竟是怎么流转的&quot;。</p>
+<p>比如你想：&quot;我要休学。&quot;</p>
+<p>一个真正好的 eHall，不应该让你自己去猜：</p>
+<p>学生 → 教务处？ → 学院？ → 财务处？ → 学生处？ → ……</p>
+<p>更好的做法——让系统带着你走：</p>
+<p>学生：我要办理休学 → 系统 → 告诉我需要什么材料 → 学院审核 → 教务审核 → 状态更新 → 完成</p>
+<p>（整个流程由系统统一调度，学生只面对一个入口）</p>
+<p>而且：</p>
+<ul>
+<li>材料交错了 → 重试</li>
+<li>不想办了 → 撤回</li>
+<li>被拒绝了 → 申诉</li>
+<li>系统无法处理 → 人工接管</li>
+</ul>
+<p>这些都应该是系统原本就支持的路径。</p>
+<p>第一次课的笔记就这些啦！如果有建议欢迎告诉我哦，期待你的留言：）</p></div>
+      <a class="next" href="../post-124910b1224d6d84be51/index.html"><small>Read next</small>连点成线｜从尾事件到附近</a>
+    </article>
+  </main>
+</body>
+</html>

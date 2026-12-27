@@ -1,25 +1,37 @@
 a {color:inherit;text-decoration:none}
 a:is(:hover,:focus-visible) {color:var(--blue);text-decoration:underline}
-.reader small {margin-bottom:.55rem}
-.reader {margin:3rem auto;width:min(100%,680px);border:none;padding:0}
+.reader small {font-size:.84rem;margin-bottom:.75rem}
+.reader {margin:3rem auto;width:min(100%,650px);border:none;padding:0;background:var(--paper);box-shadow:0 0 48px 35px var(--paper)}
 .reader h1 {font-size:clamp(2.35rem,5vw,4rem);font-weight:760;line-height:1.07;letter-spacing:-.047em;text-wrap:balance}
+.reader:lang(zh-CN) h1 {font:500 clamp(1.35rem,3.25vw,1.625rem)/1.5 var(--sans);letter-spacing:0;text-autospace:normal;text-wrap:pretty}
 .summary {color:#4b4b48;font:1.34rem/1.6 Georgia,serif;margin:1.4rem 0}
 .credit {color:#66645e;font-size:.92rem}
-.refs {display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:.7rem}
-.refs a::after {content:"";display:inline-block;vertical-align:-.13em;background:currentColor;opacity:.65;mask:url(/assets/link.svg) center/contain no-repeat;width:1em;height:1em;margin-left:.35em}
-.reader [lang] {padding-top:2.25rem;border-top:1px solid #28282844;margin-top:2.25rem}
-.reader [lang] p,.reader li {font:1.21rem/1.95 var(--song);overflow-wrap:anywhere}
-.reader [lang] p {margin:1.1em 0;white-space:pre-line}
-.reader [lang] h3 {margin-top:2.25em}
-.reader [lang] h2,.reader [lang] h3 {line-height:1.45;text-wrap:balance}
+.refs {display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:.7rem;color:#666a72;font-size:.845rem}
+.refs a {font-weight:500}
+.refs a::after {content:"";display:inline-block;vertical-align:-.13em;background:currentColor;opacity:.65;mask:url(../assets/link.svg) center/contain no-repeat;width:1em;height:1em;margin-left:.35em}
+.reader [lang] {
+  padding-top:1.6rem;border-top:1px solid #28282829;margin-top:1.4rem;
+  font:400 1rem/1.9 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  color:#323438;letter-spacing:.012em;overflow-wrap:anywhere;text-autospace:normal
+}
+.reader [lang] p {font:inherit;margin:1em 0;white-space:pre-line;text-wrap:pretty}
+.reader [lang] h2,.reader [lang] h3 {font-weight:600;line-height:1.55;letter-spacing:0;color:var(--ink);margin:2.1em 0 .7em}
+.reader [lang] h2 {font-size:1.24em}
+.reader [lang] h3 {font-size:1.07em;margin-top:1.5em}
+.reader [lang] :is(ul,ol) {padding-left:1.6em;margin:1em 0}
+.reader li {padding-left:.2em;margin:.5em 0}
+.reader li::marker {color:var(--blue);font-size:.9em}
+.reader hr {width:2.1em;border:none;border-top:2px solid #a4b5dc;margin:1.5em auto}
+.reader blockquote {margin:1.5em 0;padding-left:1.1em;border-left:2px solid #91a8df;color:#575d68;font-size:.95em}
+.reader [lang]>:first-child {margin-top:0}
 .reader pre {background:#f1f0e9;padding:1rem;overflow-x:auto;border-radius:6px}
 .reader img {max-width:100%;height:auto}
 .reader [lang] a {text-decoration:underline;text-decoration-color:#aaa}
 .reader details {margin:1.6rem 0}
 .reader summary {cursor:pointer;font-weight:600}
-.next {display:block;margin-top:3rem;padding-top:1.8rem;border-top:1px solid #2223;font-size:1.5rem;line-height:1.3}
+.next {display:block;margin-top:3rem;padding-top:1.5rem;border-top:1px solid #2223;font-size:1.08rem;line-height:1.55}
 @media(max-width:680px){
-  .reader {margin-top:1.7rem}
-  .reader [lang] p,.reader li {font-size:1.125rem;line-height:1.85}
+  .reader {margin-top:1.7rem;width:95%}
+  .reader [lang] {font-size:.96rem;line-height:1.85;padding-top:1.25rem}
   .summary {font-size:1.16rem}
 }

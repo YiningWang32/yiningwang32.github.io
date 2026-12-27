@@ -10,12 +10,13 @@
   <link rel="preload" href="assets/objects.webp" as="image">
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
-  <link rel="stylesheet" href="desk.css?v=8">
-  <link rel="stylesheet" href="ask.css?v=1">
+  <link rel="stylesheet" href="desk.css?v=10">
+  <link rel="stylesheet" href="ask.css?v=4">
   <script src="type.js" defer></script>
-  <script src="writing-index.js?v=5" defer></script>
-  <script src="desk.js?v=7" defer></script>
-  <script src="ask.js?v=2" defer></script>
+  <script src="writing-index.js?v=7" defer></script>
+  <script src="desk.js?v=9" defer></script>
+  <script src="desk-evidence.js?v=3" defer></script>
+  <script src="ask.js?v=5" defer></script>
 </head>
 <body>
 <header>
@@ -148,6 +149,7 @@
     </section>
     <section id="writing" class="book">
       <div class="title"><i></i><h1>Writing</h1></div>
+      <div class="topics" role="group" aria-label="Filter writing by topic" hidden></div>
       <p class="blank">A blank page for now.</p>
     </section>
     <section id="journey" class="travel">
@@ -193,7 +195,7 @@
       <div class="title coffee"><i></i><h1>Chat</h1></div>
       <article class="invite">
         <small id="now">Now · <span>In full-on finals mode!</span></small>
-        <p>I’m Yining, a second-year student studying information management at Nanjing University. I’m based on the Xianlin campus. I’d love to grab coffee and hear what you’re working on, studying, or just excited about lately.</p>
+        <p>I’m Yining, a second-year student studying information management at Nanjing University. I’m based on the Xianlin campus. I’d love to grab coffee and hear what you’re working on, studying, or just excited about lately. Students, alumni and people from all fields are welcome.</p>
         <h2>Things I’d love to chat about</h2>
         <ul id="interests">
           <li>AI &amp; product management</li>
@@ -220,24 +222,18 @@
     </section>
   </div>
 </main>
-<button class="dial phone" aria-label="Ask my desk" aria-haspopup="dialog" aria-controls="phonebook"><span>Ask my desk</span><i aria-hidden="true"></i></button>
+<button class="dial phone" aria-label="Ask me anything" aria-haspopup="dialog" aria-controls="phonebook"><span>Ask me anything</span><i aria-hidden="true"></i></button>
 <dialog id="phonebook" aria-labelledby="desk-title">
   <div class="sheet">
     <div class="mast phone">
       <i aria-hidden="true"></i>
       <div>
-        <h2 id="desk-title">Ask my desk</h2>
-        <p>From Yining’s public notes</p>
+        <h2 id="desk-title">Ask me anything</h2>
+        <p>Auto-replies based on my writing</p>
       </div>
       <button class="restart" hidden aria-label="Start over" title="Start over">↺</button>
       <button class="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <label class="ai-choice" hidden>
-      <input id="use-ai" type="checkbox" autocomplete="off">
-      <span>Use Cloudflare AI
-        <span>Sends each question and up to 3 recent AI exchanges to Cloudflare. AI can make mistakes.</span>
-      </span>
-    </label>
     <div class="pages">
       <div class="begin">
         <div class="prompt-title">Where should we start?
@@ -248,8 +244,15 @@
       <div class="transcript" role="log" aria-label="Conversation"></div>
       <div class="follow"></div>
     </div>
+    <div class="ai-choice" hidden>
+      <label><input id="use-ai" type="checkbox" autocomplete="off" aria-describedby="ai-note">Use AI</label>
+      <details>
+        <summary>What’s shared?</summary>
+        <p id="ai-note">AI helps find a reply in my writing. If you turn it on, Cloudflare sees your question and up to three earlier questions and replies from this chat.</p>
+      </details>
+    </div>
     <form class="question-box">
-      <input autofocus aria-label="Your question" placeholder="Ask about Yining…" autocomplete="off" maxlength="400" required>
+      <input autofocus aria-label="Your question" placeholder="Ask me a question…" autocomplete="off" maxlength="400" required>
       <button aria-label="Ask" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
     </form>
   </div>

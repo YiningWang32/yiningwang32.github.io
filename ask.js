@@ -5,68 +5,75 @@ const start = dialog.querySelector('.begin')
 const historyList = dialog.querySelector('.transcript')
 const follow = dialog.querySelector('.follow')
 const restart = dialog.querySelector('.restart')
-const endpoint = document.querySelector('meta[name="desk-api"]').content.trim()
+const endpoint = location.protocol === 'file:' ? '' : document.querySelector('meta[name="desk-api"]').content.trim()
 const cloud = dialog.querySelector('#use-ai')
 const essay = document.querySelector('#writing .ielts a')
 const sources = {
   essay:['cassette',essay?.textContent || 'Writing',essay?.href || '#writing'],
   project:['computer','OnePage Focus','#projects'],
   demo:['computer','Watch the demo','#demo'],
-  bio:['travel','Meet Yining','#coffee'],
+  bio:['travel','About me','#coffee'],
   coffee:['coffee','Plan a coffee chat','#coffee'],
   book:['book','Self as Method','#self-as-method'],
   note:['star','Read the note','#going-first'],
-  picks:['headphones','Yining’s picks','#picks'],
+  picks:['headphones','My picks','#picks'],
   thoughts:['star','Thoughts','#thoughts'],
   journey:['travel','Journey','#journey'],
   socials:['phone','Get in touch','#socials'],
-  email:['phone','Email this question to Yining',email]
+  email:['phone','Email me this question',email]
 }
-// Opening questions and local answers, also used when the AI is unavailable.
+// Prompts and suggested follow-ups only. The page and Worker share the same evidence.
+const facts = typeof deskFacts === 'undefined' ? {} : deskFacts
+const articleLinks = new Map([...document.querySelectorAll('#writing h3 a')].map(a => [a.textContent,a.href]))
+const socialArticle = facts.social?.lines.at(-1)
+if (socialArticle) sources.social = ['book',socialArticle.title,citationURL(socialArticle.url,socialArticle.title)]
 const notes = {
-  why:['Why build OnePage Focus?', 'Yining opened Bilibili to look for a probability lecture. A recommended video caught her eye before she even typed anything. By the time she looked up, the afternoon was gone.', 'project', 'how'],
-  how:['How does it work?', 'It replaces the feeds on Bilibili and Xiaohongshu with a search box. Once you find your lecture, you can ask the extension to keep you on that tab.', 'demo','why'],
-  project:['What projects is she working on?', 'Yining built OnePage Focus, a browser extension that hides distracting feeds while you study. It started with a probability lecture she never got around to searching for.', 'project','why','how'],
-  study:['What does she study at NJU?', 'Yining is a second-year information management student at Nanjing University. She’s based on the Xianlin campus.', 'bio','topics','coffee'],
-  ielts:['Why wait a year to take IELTS?', 'On her first practice test, Yining got a 5 in listening and a 5.5 in reading. She was afraid of getting a low score. She’d been treating the score she wanted as the minimum she needed just to start.', 'essay', 'turn','score'],
-  turn:['What finally got her started?', 'In November, friends encouraged her to give it a try. While planning with AI, she realized how much the fear of a low score was holding her back. She started by practicing listening.', 'essay','score','note'],
-  note:['What does “Start before you’re ready” mean to her?', 'Almost a year passed between Yining’s first practice test in January and the real exam on December 19. In her essay she writes that starting was what helped her feel ready.', 'note','turn','score'],
-  score:['How did the exam go?', 'Yining took IELTS on December 19 and scored 7.0 overall, with a 7.5 in listening.', 'essay','turn','note'],
-  topics:['What could we talk about?', 'She’s curious about AI and product management, education, going global, and switching to tech. She’d also love to hear what you’ve been excited about lately.', 'coffee','coffee','study'],
-  coffee:['Can we grab coffee in Xianlin?', 'Yining welcomes students, alumni and people from other fields. Send her a short introduction, a time that works for you, and something you’d like to chat about. She’ll need to confirm the time herself.', 'coffee','topics'],
-  book:['What book does she keep coming back to?', 'Self as Method, a conversation between Xiang Biao and Wu Qi. Yining picks it up whenever she feels a little lost. She says it changed how she sees both the world and herself.', 'book','note'],
-  journey:['Where is Yining from?', 'She grew up in Zhangjiagang, Jiangsu, and now studies in Nanjing.', 'journey','study'],
-  now:['What’s she up to?', document.querySelector('#now span').textContent, 'bio','project','study'],
-  install:['How do I install it?', 'Download the ZIP from GitHub, unzip it, and follow the installation guide on the project page.', 'project','how'],
-  contribute:['Can I help?', 'Yining would love help hiding recommendations on more sites. You can find the code on the project page or email her.', 'project','install'],
-  writing:['What has she written?', essay ? 'Yining wrote about the year between her first IELTS practice test and taking the exam.' : 'Visit Writing for Yining’s latest posts.', 'essay','ielts','score'],
-  podcast:['Any podcast recommendations?', 'Yining likes Qing Dao Kuai Ma for conversations about being young and WhynotTV for interviews about AI.', 'picks','episode','book'],
-  episode:['Which episode should I try?', 'Try episode 4 of WhynotTV. Yining was struck by how early Jiayi Weng started working through high school math, while he was still in middle school.', 'picks','book'],
-  interviews:['Why WhynotTV?', 'Yining likes how Tairan He picks up a detail and connects it to something his guest said earlier. His technical background comes through in the questions he asks.', 'picks','episode'],
-  youth:['What’s Qing Dao Kuai Ma about?', document.querySelector('#qing-dao-kuai-ma p').textContent, 'picks','podcast'],
-  dots:['What quote does she like?', document.querySelector('#connecting-dots blockquote').textContent + ' — Steve Jobs', 'thoughts','note'],
-  attention:['What does she like about AI?', 'Yining used AI to build OnePage Focus so she could find lectures without getting pulled into a feed.', 'thoughts','why','how'],
-  curiosity:['What matters most in the age of AI?', 'Curiosity, good judgment and a willingness to get your hands dirty.', 'thoughts','attention'],
-  contact:['How can I get in touch?', 'Email Yining or find her on Xiaohongshu, WeChat and Douyin.', 'socials','coffee'],
-  unknown:['', 'I couldn’t find that in Yining’s notes. You can ask her directly.', 'email','project','study']
-}
-const chineseReplies = {
-  coffee:'在校同学、校友和各行各业的朋友都欢迎！艺凝平时在南大仙林校区。可以发邮件介绍一下自己、什么时候有空、想聊什么，时间由她本人确认。',
-  topics:'她想聊 AI 与产品、教育、出海与国际化，还有转码。',
-  study:'艺凝在南京大学读信息管理专业，大二，平时在仙林校区。',
-  journey:'艺凝来自江苏张家港，现在在南京大学读书。',
-  now:'她正在冲刺期末！',
-  project:'艺凝做了「一页专注」，一个帮你在看网课时避开首页推荐的浏览器插件。',
-  why:'她本来想在 B 站找概率论网课，一个字还没打，就被推荐视频吸引走了。再抬头时，一下午过去了。',
-  how:'它把 B 站和小红书的首页变成搜索框。找到网课后，还可以让插件帮你留在当前标签页。',
-  ielts:'第一次雅思模考听力 5 分、阅读 5.5 分。艺凝害怕考得不够好，把理想成绩当成了起点，迟迟不敢开始。',
-  turn:'11 月，朋友们鼓励她试一试。和 AI 一起做计划时，她意识到是对分数的担心让她迟迟不敢开始，于是从听力练起。',
-  score:'艺凝在 12 月 19 日考了雅思，总分 7.0，听力 7.5。',
-  unknown:'这件事在艺凝的笔记里没有提到。可以直接发邮件问她。'
+  why:['Why did you build OnePage Focus?', 'how','delay'],
+  how:['How does it work?', 'why','install'],
+  project:['What are you building?', 'why','how'],
+  study:['What do you study at NJU?', 'social','coffee'],
+  social:['What was it like studying social sciences at NJU?', 'study','topics'],
+  ielts:['', 'turn','score'],
+  turn:['How did you start preparing?', 'score','note','listening'],
+  note:['What does “Start before you’re ready” mean to you?', 'turn','score'],
+  score:['How did the exam go?', 'turn','note','speaking'],
+  topics:['What could we talk about?', 'coffee','study'],
+  coffee:['Can we grab coffee in Xianlin?', 'topics'],
+  book:['Which book do you keep revisiting?', 'note'],
+  journey:['Where are you from?', 'study','travel'],
+  now:['What are you up to?', 'project','study'],
+  install:['How do I install it?', 'how'],
+  contribute:['Can I help?', 'install'],
+  writing:['What have you written?', 'book','social'],
+  podcast:['Any podcast recommendations?', 'episode','book'],
+  episode:['Which episode should I try?', 'book'],
+  interviews:['Why WhynotTV?', 'episode'],
+  youth:['What’s Qing Dao Kuai Ma about?', 'podcast'],
+  dots:['What’s a quote you like?', 'note','travel'],
+  attention:['What do you like about AI?', 'why','how','phone'],
+  curiosity:['What matters most in the age of AI?', 'attention','enfp'],
+  contact:['How can I get in touch?', 'coffee'],
+  speaking:['How did you practice IELTS speaking?', 'listening','writingPrep'],
+  listening:['How did you practice IELTS listening?', 'speaking','writingPrep'],
+  writingPrep:['How did you prepare for IELTS writing?', 'speaking','score'],
+  delay:['What distracted you while you waited for AI?', 'why','how'],
+  enfp:['What’s your personality type?', 'curiosity'],
+  travel:['Why do you like to travel?', 'dots'],
+  phone:['How do you feel about scrolling on your phone?', 'attention'],
+  unknown:['', 'project','study']
 }
 let previous
 function matchQuestion(text) {
-  if (/\bgpa\b|绩点/i.test(text)) return 'unknown'
+  if (/\bc?gpa\b|grade point average|绩点|phone number|salary|手机号|工资/i.test(text)) return 'unknown'
+  if (/社会科学(?:[实试]验班|大类|专业|分流)|社科(?:[实试]验班|大类|分流)|南大社科|南京大学社科|social sciences?\b/i.test(text)) {
+    return /分数|录取|名额|政策|排名|招生|分流规则|cutoff|admission|quota/i.test(text) ? 'unknown' : 'social'
+  }
+  const asksScore = /scor|band|result|grade|\bmarks?\b|what did .*get|how did .*do (on|in)|几分|多少分|考了?多少|分数|成绩|结果|考得怎么样/i.test(text)
+  if (asksScore && /speaking|reading|writing|口语|阅读|写作|作文/i.test(text)) return 'unknown'
+  if (/enfp|mbti|personality type|性格类型/i.test(text)) return 'enfp'
+  if (/travel|旅行|旅游/i.test(text)) return 'travel'
+  if (/scroll|screen time|phone habit|刷手机|玩手机|屏幕时间/i.test(text)) return 'phone'
+  if (/(wait|等).*(AI|GPT|答复|回复|回答)|(AI|GPT).*(wait|等|delay|分心|走神)/i.test(text)) return 'delay'
   if (/talk about|chat about|interests?|curious about|聊什么|兴趣|感兴趣/i.test(text)) return 'topics'
   if (/coffee|meet up|grab a cup|make friends|alumn|xianlin|gulou|约聊|咖啡|交朋友|校友|仙林|鼓楼/i.test(text)) return 'coffee'
   if (/contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)) return 'contribute'
@@ -78,13 +85,13 @@ function matchQuestion(text) {
   }
   if (/hometown|journey|zhangjiagang|jiangsu|where.*from|家乡|江苏|张家港|哪里人/i.test(text)) return 'journey'
   if (/where.*study|what.*study|what.*major|who is yining|who are you|university|college|nanjing|\bnju\b|introduce yourself|about yourself|专业|读什么|学校|大学|哪里.*(读书|上学)|南京|自我介绍|你是谁/i.test(text)) return 'study'
-  if (/ielts|雅思|how did the exam go/i.test(text) || ['ielts','turn','score','note','writing'].includes(previous)) {
-    if (/scor|band|result|how.*exam go|how did.*do|几分|多少分|成绩|结果/i.test(text)) {
-      if (/speaking|reading|writing|口语|阅读|写作/i.test(text)) return 'unknown'
-      return 'score'
-    }
+  if (/ielts|雅思|how did the exam go|口语|听力|作文|精听/i.test(text) || ['ielts','turn','score','note','writing','speaking','listening','writingPrep'].includes(previous)) {
+    if (asksScore || /how.*exam go|how did.*do/i.test(text)) return 'score'
+    if (/speaking|口语|英语角/i.test(text)) return 'speaking'
+    if (/listening|听力|精听/i.test(text)) return 'listening'
+    if (/writing|作文|写作/i.test(text)) return 'writingPrep'
     if (/when.*(take|sit|exam|test)|exam date|哪天|几月|什么时候|啥时候/i.test(text)) return 'score'
-    if (/chang|got her started|next|then|encourag|后来|之后/i.test(text)) return 'turn'
+    if (/chang|got you started|next|then|encourag|后来|之后/i.test(text)) return 'turn'
     if (/ielts|雅思|^why\b|^为什么[？?]?$/i.test(text)) return 'ielts'
   }
   if (/^now\b|you (up to|working on|busy with|doing (now|lately|these days))|final exams?|(?:最近|现在).*(忙|做|干|准备)|近况|期末考试/i.test(text)) return 'now'
@@ -95,15 +102,14 @@ function matchQuestion(text) {
   if (/qing dao|qingdao|轻刀快马/i.test(text)) return 'youth'
   if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text)) return 'episode'
   if (/whynot|why not\s?tv|tairan|何泰然/i.test(text)) return 'interviews'
-  if (/podcast|listen|播客|picks|recommend/i.test(text)) return 'podcast'
+  if (/podcast|播客|picks/i.test(text)) return 'podcast'
   if (/attention|distract|best thing about AI|注意力/i.test(text)) return 'attention'
   if (['project','why','how','install'].includes(previous)) {
     if (/^why\b|inspir|为什么/i.test(text)) return 'why'
     if (/how.*work|怎么用|哪些网站/i.test(text)) return 'how'
   }
   if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|文章|博客|帖子|笔记|写过/i.test(text)) return 'writing'
-  if (/contact|e-?mail|reach you|social|xiaohongshu|wechat|douyin|say hello|微信|小红书|抖音|公众号|邮箱/i.test(text)) return 'contact'
-  if (/\bAI\b|人工智能/i.test(text)) return 'attention'
+  if (/contact|e-?mail|reach you|socials|say hello|微信号|小红书账号|抖音号|邮箱|怎么联系|^(xiaohongshu|wechat|douyin|微信|小红书|抖音|公众号)[？?]?$/i.test(text)) return 'contact'
   return 'unknown'
 }
 function element(parent, tag, text = '', name = '') {
@@ -114,26 +120,30 @@ function element(parent, tag, text = '', name = '') {
   return node
 }
 function suggest(container, id) {
-  const [text,,source] = notes[id]
-  const button = element(container, 'button', '', sources[source][0])
+  const [text] = notes[id]
+  const button = element(container, 'button', '', sources[facts[id]?.source]?.[0] || 'star')
   if (container !== follow) element(button, 'i').setAttribute('aria-hidden','true')
   element(button, 'span', text)
-  button.onclick = () => answer(text,id)
-}
-function localAnswer(text,id) {
-  const chinese = /[\u3400-\u9fff]/.test(text)
-  if (!/ielts|雅思/i.test(text) && !['coffee','ielts','turn','score','project','why','how'].includes(id)) {
-    const query = text.toLowerCase()
-    const posts = xhsPosts.filter(post => !post.blog &&
-      (query.includes(post.title.toLowerCase()) || post.topics.some(topic => query.includes(topic))))
-    if (posts.length) {
-      const titles = posts.slice(0,2).map(post => '“' + post.title + '”').join(chinese ? '、' : ' and ')
-      return {answer:chinese ? '这里只收录了标题，可以去艺凝的小红书找' + titles + '。' :
-        'I only have the titles here. Look for ' + titles + ' on Yining’s Xiaohongshu profile.', source:'socials'}
+  button.onclick = event => {
+    answer(text,id)
+    if (!event.detail) {
+      const reply = historyList.lastElementChild.querySelector('.reply')
+      reply.tabIndex = -1
+      reply.focus({preventScroll:true})
     }
   }
-  const [,reply,source] = notes[id]
-  return {answer:chinese && chineseReplies[id] || reply, source}
+}
+function localAnswer(text,id) {
+  const chinese = /\p{Script=Han}/u.test(text)
+  const fact = facts[id]
+  if (!fact?.lines.length) return {
+    answer:chinese ? '我没找到能回答这个问题的原文。可以直接发邮件问我。' : 'I couldn’t find a passage that answers this. You can email me directly.',
+    source:'email'
+  }
+  const citations = fact.lines.map(({en,zh,title,url,platform,quote}) => ({
+    sentence:chinese ? zh : en,title,url,platform,quote
+  }))
+  return {answer:citations.map(line => line.sentence).join(chinese ? '' : ' '),source:fact.source,citations}
 }
 
 // Only successful AI exchanges from the current opt-in can be shared again.
@@ -151,8 +161,65 @@ async function requestAnswer(question, signal) {
   return data
 }
 
+// The Worker looks up source URLs in Yining’s catalogue. Check them again here.
+function citationURL(raw,title) {
+  const site = 'https://yiningwang32.github.io'
+  if (typeof raw !== 'string' || !/^(https:\/\/|#|\/blog\/)/.test(raw) || /[\s\\]/.test(raw)) return
+  let url
+  try { url = new URL(raw,site) } catch { return }
+  if (url.username || url.password) return
+  const {origin,pathname,search,hash} = url
+  if (origin === site) {
+    if ((pathname === '/' || pathname === '/index.html') && !search && hash) return hash
+    if (pathname.startsWith('/blog/') && !search && !hash && essay?.pathname?.replace(/index\.html$/,'').endsWith(pathname)) return essay.href
+    if (pathname.startsWith('/blog/') || raw.startsWith('https://')) return url.href
+  }
+  if (origin === 'https://mp.weixin.qq.com' && (/^\/s\/[^/]/.test(pathname) || (pathname === '/s' && search))) return articleLinks.get(title) || url.href
+  if (origin === 'https://www.xiaohongshu.com' && /^\/(explore|discovery\/item|user\/profile)\/[^/]/.test(pathname)) return url.href
+  if (origin === 'https://xhslink.cn' && pathname.length > 1) return url.href
+}
+function cite(parent,label,href,title) {
+  const link = element(parent,'a',label,'citation')
+  link.href = href
+  link.title = title
+  if (href.startsWith('#')) link.onclick = closeDesk
+  else { link.target = '_blank'; link.rel = 'noopener noreferrer' }
+}
+function showReply(turn,response,answer,citations,source) {
+  response.textContent = answer
+  if (!Array.isArray(citations) || !citations.length) return
+  // Keep the original text if the sentences don’t line up with the answer.
+  let rest = answer
+  const parts = []
+  for (const item of citations) {
+    const line = typeof item?.sentence === 'string' && item.sentence.trim()
+    if (!line || !rest.trimStart().startsWith(line)) return
+    const end = rest.indexOf(line) + line.length
+    parts.push({text:rest.slice(0,end),href:citationURL(item.url,item.title),title:item.title,quote:item.quote})
+    rest = rest.slice(end)
+  }
+  if (rest.trim()) return
+  const primary = sources[source]?.[2]
+  if (primary && parts.every(part => part.href === primary)) return
+  response.textContent = ''
+  const refs = new Map()
+  for (const {text,href,title,quote} of parts) {
+    response.append(text)
+    if (!href || typeof title !== 'string' || !title.trim()) continue
+    if (!refs.has(href)) {
+      const label = '[' + (refs.size + 1) + ']'
+      refs.set(href,{label,title})
+      if (href !== primary) cite(turn,label + ' ' + title,href,title)
+    }
+    const ref = refs.get(href)
+    cite(response,ref.label,href,typeof quote === 'string' && quote.trim() ? quote : ref.title)
+  }
+  response.append(rest)
+  return refs.get(primary)?.label
+}
+
 // The model can pick a label, never the destination of a link.
-function addSource(turn,ref,mail) {
+function addSource(turn,ref,mail,number) {
   if (typeof ref !== 'string' || !Object.hasOwn(sources,ref)) return
   const link = element(turn,'a','','source')
   const [icon,label,href] = sources[ref]
@@ -164,7 +231,7 @@ function addSource(turn,ref,mail) {
   link.href = href
   link.classList.add(icon)
   element(link,'i').setAttribute('aria-hidden','true')
-  element(link,'span',label+' ↗')
+  element(link,'span',(number ? number + ' ' : '') + label+' ↗')
   if (href.startsWith('#')) link.onclick = event => {
     closeDesk()
     if (ref === 'coffee') {
@@ -198,15 +265,16 @@ async function answer(text,id) {
   const turn = element(historyList,'div','','turn')
   const line = element(turn,'div','','outgoing')
   const mail = element(line,'a','✉')
-  mail.title = 'Email this question to Yining'
+  mail.title = 'Email me this question'
   mail.setAttribute('aria-label', mail.title)
-  mail.href = email + '?subject=Ask%20my%20desk&body=' + encodeURIComponent(text)
+  mail.href = email + '?subject=Ask%20me%20anything&body=' + encodeURIComponent(text)
   element(line,'p',text)
   const area = dialog.querySelector('.pages')
-  const response = element(turn,'p','Looking through Yining’s notes…','reply')
+  const response = element(turn,'p','Looking through my writing…','reply')
+  if (/\p{Script=Han}/u.test(text)) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
   let result
-  if (endpoint && cloud.checked) {
+  if (endpoint && cloud.checked && id !== 'social') {
     const request = new AbortController()
     pending = request
     updateInput()
@@ -214,26 +282,28 @@ async function answer(text,id) {
     try {
       const data = await requestAnswer(text,request.signal)
       if (pending !== request) return
-      result = data
-      recent.push({question:text,answer:data.answer.slice(0,700)})
+      // Older Workers returned third-person prose. Use only a known card ID.
+      if (typeof data.id === 'string' && Object.hasOwn(notes,data.id)) id = data.id
+      result = localAnswer(text,id)
+      recent.push({question:text,answer:result.answer.slice(0,700)})
       if (recent.length > 3) recent.shift()
     } catch {
       if (pending !== request) return
-      element(turn,'p','AI unavailable. Using local notes.','hint')
+      element(turn,'p','AI is unavailable. I’ll use the notes on this page.','hint')
     } finally {
       clearTimeout(timeout)
     }
     pending = null
     updateInput()
   }
-  const {answer:reply,source} = result || localAnswer(text,id)
+  const {answer:reply,source,citations} = result || localAnswer(text,id)
   if (source === 'email') id = 'unknown'
-  response.textContent = reply
-  addSource(turn,source,mail)
+  const number = showReply(turn,response,reply,citations,source)
+  addSource(turn,source,mail,number)
   previous = id
   follow.replaceChildren()
   follow.hidden = false
-  for (const key of notes[id].slice(3)) suggest(follow,key)
+  for (const key of notes[id].slice(1)) if (facts[key]) suggest(follow,key)
   if (historyList.childElementCount > 3) historyList.firstElementChild.remove()
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
@@ -247,7 +317,7 @@ cloud.onchange = () => {
   cancelAnswer()
   recent.length = 0
 }
-for (const id of ['why','ielts','study','coffee']) suggest(dialog.querySelector('.suggestions'),id)
+for (const id of ['why','study','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
 const dial = document.querySelector('.dial')
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
 dial.onclick = () => dialog.showModal()
@@ -264,7 +334,7 @@ restart.onclick = () => {
   start.hidden = false
   field.value = ''
   send.disabled = true
-  field.focus()
+  start.querySelector('button').focus({preventScroll:true})
 }
 field.oninput = updateInput
 field.form.onsubmit = e => {

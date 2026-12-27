@@ -3,12 +3,14 @@
 }
 .dial {
   position:fixed;right:clamp(18px,3vw,54px);bottom:clamp(15px,3vh,34px);z-index:5;
-  display:flex;align-items:center;gap:10px;color:var(--blue);font:650 1.42rem/1.1 Caveat,cursive
+  display:flex;align-items:center;gap:10px;color:var(--blue);font:650 1.42rem/1.1 Caveat,cursive;
+  -webkit-tap-highlight-color:transparent
 }
 .dial span {transform:rotate(-4deg)}
-.dial i {width:66px;transform:rotate(-10deg);transition:transform .15s ease-out}
+.dial i {width:66px;transform:rotate(-10deg);transition:transform .17s ease-out}
 .dial:hover i {transform:rotate(-3deg)}
 .dial:hover span {text-decoration:underline}
+.dial:active i {transform:rotate(-7deg) scale(.95)}
 @media (max-width:965px),(max-height:710px) {
   .dial span {display:none}
   .dial i {width:53px}
@@ -18,8 +20,8 @@ body:has(dialog[open]) .dial {visibility:hidden}
 #phonebook {
   --line:#1b31541e;
   position:fixed;inset:auto 26px 26px auto;margin:0;
-  border:1px solid #24282d24;box-shadow:0 18px 55px #13244820,0 4px 10px #5248230e;
-  padding:0;border-radius:21px;background:#fffefa;color:var(--ink);
+  border:1px solid #4f412021;box-shadow:2px 6px 0 -2px #f5f0df,0 14px 38px #3b331b24,0 3px 8px #5248230d;
+  padding:0;border-radius:4px;background:#fffef8;color:var(--ink);overflow:visible;
   width:min(418px,calc(100% - 44px));max-width:none;max-height:none
 }
 #phonebook::backdrop {background:#17264813}
@@ -31,68 +33,115 @@ body:has(dialog[open]) .dial {visibility:hidden}
   body:not(.reading) #phonebook::backdrop {background:transparent}
   body:not(.reading) #phonebook {bottom:50%;transform:translateY(50%)}
 }
+#phonebook::before {
+  content:"";position:absolute;top:-12px;left:36%;width:28%;height:26px;transform:rotate(-4deg);
+  background:#f8d97987;clip-path:polygon(0 0,100% 0,98% 24%,100% 50%,98% 78%,100% 100%,0 100%,2% 73%,0 46%,2% 20%);
+  pointer-events:none
+}
 #phonebook svg {fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sheet {display:flex;flex-direction:column;height:min(575px,calc(100dvh - 56px))}
-.sheet:has(.ai-choice:not([hidden])) {height:min(650px,calc(100dvh - 44px))}
-.ai-choice {display:flex;gap:9px;align-items:flex-start;padding:10px 20px;cursor:pointer;color:var(--blue);font-size:.9rem;line-height:1.4;font-weight:650;border-bottom:1px solid var(--line)}
-.ai-choice input {margin:2px 0 0;accent-color:var(--blue);width:16px;height:16px;flex-shrink:0}
-.ai-choice span span,.turn .hint {display:block;color:#60626a;font-size:.79rem;font-weight:400;line-height:1.4}
+.sheet {display:flex;flex-direction:column;height:min(556px,calc(100dvh - 56px));overflow:auto}
+.sheet:has(.ai-choice[hidden]) {height:min(515px,calc(100dvh - 56px))}
+.ai-choice {position:relative;border-top:1px solid var(--line);margin:0 24px;padding-top:8px;font-size:.85rem;line-height:1.4}
+.ai-choice label {position:absolute;display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;min-height:32px}
+.ai-choice input {
+  appearance:none;width:30px;height:18px;border-radius:12px;background:#d4d4cf;margin:0;
+  transition:background .16s;cursor:pointer
+}
+.ai-choice input::before {content:"";display:block;background:white;width:14px;height:14px;border-radius:50%;margin:2px;box-shadow:0 1px 3px #0002;transition:transform .16s}
+.ai-choice input:checked {background:var(--blue)}
+.ai-choice input:checked::before {transform:translateX(12px)}
+.ai-choice summary {width:fit-content;margin-left:auto;cursor:pointer;line-height:32px;list-style:none;color:var(--blue);font-size:.8rem}
+.ai-choice summary::-webkit-details-marker {display:none}
+.ai-choice summary::after {content:" +"}
+.ai-choice details[open] summary::after {content:" −"}
+.ai-choice summary:hover {text-decoration:underline}
+.ai-choice p,.turn .hint {color:#5c6067;font-size:.79rem;line-height:1.4}
+.ai-choice details p {margin:3px 0 7px}
 .turn .hint {margin-top:10px}
-.mast {display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line);padding:20px 19px 18px}
+.mast {display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:22px 14px 16px 22px}
 .mast i {width:53px;transform:rotate(-9deg);flex-shrink:0}
 .mast>div {flex:1}
-#desk-title {font-size:1.56rem;letter-spacing:-.045em;line-height:1.2}
+#desk-title {font-size:1.4rem;letter-spacing:-.035em;line-height:1.2}
 .mast p {font-size:.78rem;line-height:1.45;color:#636468;margin-top:3px}
-#phonebook .close,#phonebook .restart {display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:1.4rem;line-height:1}
-#phonebook .close {background:#f2f1eb}
+#phonebook .close,#phonebook .restart {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:1.4rem;line-height:1}
+#phonebook button {transition:color .15s,background-color .15s,transform .12s}
+#phonebook button:active:not(:disabled) {transform:scale(.98)}
 #phonebook .mast button:hover {background:#e3eafd;color:var(--blue)}
 .close svg {width:18px}
-.pages {flex:1;overflow:auto;overscroll-behavior:contain;padding:21px 22px 12px;scrollbar-width:thin}
+.pages {flex:1;min-height:118px;overflow:auto;overscroll-behavior:contain;padding:20px 24px 12px;scrollbar-width:thin}
 .prompt-title {color:var(--blue);font:650 1.72rem/1.24 Caveat,cursive;transform:rotate(-2deg);position:relative;width:fit-content;margin-bottom:15px}
 .prompt-title svg {position:absolute;width:27px;color:#ef6e23;top:-7px;right:-28px}
-.suggestions {display:grid;gap:9px}
+.suggestions {display:grid}
 #phonebook .suggestions button {
   display:flex;align-items:center;text-align:left;gap:13px;
-  border:1px solid var(--line);border-radius:13px;background:#fff;
-  padding:9px 13px 9px 10px;font-weight:550;font-size:.982rem;line-height:1.32;min-height:64px
+  border-bottom:1px solid #5a85c535;
+  padding:10px 3px;font-weight:550;font-size:.99rem;line-height:1.32;min-height:63px
 }
 .suggestions i,.source i {width:40px;flex-shrink:0;transform:rotate(var(--tilt,-6deg));filter:drop-shadow(0 3px 2px #241a0d16)}
 .cassette i {background:url(assets/writing.webp) -1% 100%/300% 200% no-repeat}
-.suggestions button::after {content:"↗";margin-left:auto;color:#8d929e;font-weight:400;font-size:1.1rem}
-#phonebook .suggestions button:hover,#phonebook .suggestions button:hover::after {color:var(--blue);border-color:#174be55c}
-.question-box {margin:14px 19px 19px;display:flex;gap:4px;align-items:center;border:1px solid #a4b1cd;background:white;border-radius:26px;padding:5px 5px 5px 17px}
-.question-box:focus-within {border-color:var(--blue);box-shadow:0 0 0 3px #174be510}
+.suggestions i {transition:transform .18s ease-out}
+#phonebook .suggestions button:is(:hover,:focus-visible) {color:var(--blue)}
+.suggestions button:is(:hover,:focus-visible) i {transform:rotate(0) translateY(-2px)}
+.question-box {margin:12px 24px 22px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #91969f;padding:0 0 6px;transition:border-color .15s}
+.question-box:focus-within {border-color:var(--blue);box-shadow:0 1px var(--blue)}
 .question-box input {background:transparent;border:none;outline:none;font:400 1rem/1.4 var(--sans);min-width:0;flex:1;color:inherit}
-#phonebook .question-box button {background:var(--blue);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:white}
+#phonebook .question-box button {background:var(--blue);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:white}
+#phonebook .question-box button:enabled:hover {background:#0f3ece}
 #phonebook .question-box button:disabled {background:#b3c1eb;cursor:default}
 .question-box svg {width:21px}
 .turn {margin-bottom:18px;line-height:1.5;overflow-wrap:anywhere}
 .outgoing {display:flex;align-items:center;gap:8px;justify-content:flex-end}
-.outgoing p {background:#e4edff;padding:.64em .92em;border-radius:16px 16px 3px 16px;width:fit-content;max-width:86%}
-.outgoing a {display:grid;place-items:center;width:32px;height:32px;font-size:1.4rem;text-decoration:none;color:#5d6986}
+.outgoing p {font-weight:600;background:linear-gradient(transparent 56%,#fff0ac 56%) left top/100% 1.5em;width:fit-content;max-width:84%}
+.outgoing a {display:grid;place-items:center;width:44px;height:44px;font-size:1.4rem;text-decoration:none;color:#5d6986}
 .outgoing a:hover {color:var(--blue)}
 .reply {margin:15px 6px 11px 0}
+.reply:lang(zh-CN) {font-size:.95rem;line-height:1.8}
+.reply .citation {vertical-align:super;line-height:0;padding-inline:2px;font-size:.78em;font-weight:650;text-decoration:none}
+.turn>.citation {display:block;font-size:.83rem;padding-block:3px;color:#475987;text-decoration:none;text-wrap:pretty}
+.turn .citation:hover {text-decoration:underline}
+.turn>.citation+.source {margin-top:9px}
 .source {display:flex;width:fit-content;gap:10px;align-items:center;text-decoration:none;font-weight:600;font-size:.92rem}
 .source:hover {text-decoration:underline}
 .source i {width:30px}
-.follow {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#phonebook .follow button {text-align:left;font-size:.9rem;line-height:1.42;color:var(--blue);border:1px solid #174be54a;border-radius:18px;padding:7px 13px}
-#phonebook .follow button:hover {background:#edf2ff}
+.reply:lang(zh-CN)~.source {font-size:.86rem;font-weight:500;text-wrap:pretty}
+.follow {display:grid}
+#phonebook .follow button {text-align:left;font-size:.92rem;line-height:1.42;color:var(--blue);border-top:1px solid var(--line);padding:10px 0;min-height:44px}
+#phonebook .follow button:hover {text-decoration:underline}
+@media (max-width:1240px) {
+  .reading .dial {position:absolute;inset:11px 4% auto auto;font-size:1.2rem}
+  .reading .dial span {display:block}
+  .reading .dial i {width:44px}
+}
 @media (max-width:740px) {
   .dial {bottom:12px;right:13px}
   .dial i {width:49px}
   .dial span {display:none}
-  #phonebook {width:calc(100% - 16px);inset:auto 8px 8px;max-width:450px;margin-inline:auto}
-  .sheet {height:min(552px,calc(100dvh - 24px))}
-  .mast {gap:7px;padding:16px 12px}
-  .ai-choice {padding:8px 14px}
+  .reading .dial {top:2px;right:5%;min-height:44px;gap:7px}
+  .reading .dial i {width:38px}
+  #phonebook {width:calc(100% - 24px);inset:auto 12px 16px;max-width:450px;margin-inline:auto}
+  .sheet {height:min(556px,calc(100dvh - 44px))}
+  .mast {gap:5px;padding:19px 7px 12px 14px}
+  .ai-choice {margin-inline:16px}
   .mast i {width:41px}
-  #desk-title {font-size:1.32rem}
+  #desk-title {font-size:1.22rem}
   .mast p {font-size:.72rem}
   .pages {padding:16px}
-  .question-box {margin:12px 13px 14px}
+  .question-box {margin:10px 16px 16px}
+}
+@media (max-width:350px) {
+  .mast:has(.restart:not([hidden])) i {display:none}
 }
 @media (max-height:620px) {
-  .mast {padding-block:9px}
+  .mast {padding-block:16px 9px}
+  .pages {padding-block:11px}
+  .prompt-title {margin-bottom:6px;font-size:1.5rem}
+  #phonebook .suggestions button {min-height:51px;padding-block:6px;font-size:.92rem;gap:10px}
+  .suggestions i {width:32px}
   .question-box {margin-block:6px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .dial i,#phonebook button,.suggestions i,.ai-choice input,.ai-choice input::before,.question-box {transition:none}
+  .dial:is(:hover,:active) i {transform:rotate(-10deg)}
+  #phonebook button:active:not(:disabled) {transform:none}
+  .suggestions button:is(:hover,:focus-visible) i {transform:rotate(var(--tilt,-6deg))}
 }

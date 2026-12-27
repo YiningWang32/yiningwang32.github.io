@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>5# 知识的有损压缩 · Yining Wang</title>
+  <meta name="description" content="5# 知识的有损压缩">
+  <link rel="icon" href="../../assets/smile.svg">
+  <link rel="stylesheet" href="../../desk.css">
+  <link rel="stylesheet" href="../blog.css">
+</head>
+<body class="reading">
+  <header>
+    <a class="home-link" href="../../index.html"><img src="../../assets/smile.svg" alt="" width="33" height="33">My desk</a>
+  </header>
+  <main id="pages">
+    <nav aria-label="Sections">
+      <a href="../../index.html#projects">Projects</a>
+      <a href="../../index.html#thoughts">Thoughts</a>
+      <a href="../../index.html#writing" aria-current="page">Writing</a>
+      <a href="../../index.html#journey">Journey</a>
+      <a href="../../index.html#picks">Picks</a>
+      <a href="../../index.html#coffee">Chat</a>
+    </nav>
+    <article class="reader" lang="zh-CN">
+      <small>Build · Yining Wang · 2026-10-15</small>
+      <h1>5# 知识的有损压缩</h1>
+      
+      
+      <div class="refs"><a href="https://mp.weixin.qq.com/s/KIGugFQxWuHOU1tOIoDlJQ" target="_blank" rel="noopener">Read on WeChat</a></div>
+      <div lang="zh-CN"><p>生成式软件工程学习笔记 · NJU 26 秋</p>
+<p>有损压缩：例如教科书。经常有人批评教科书“防自学”，看不懂，因为它“损”的太多了。好的教科书编写者会站在学生的角度换位思考，让学生能够在现有的知识基础上看懂。</p>
+<p>按需压缩：教师做的压缩是有损的，且对不同人损失了不同的部分。因此，要让 AI 给你一对一教学，做最合适你的压缩，这就是按需压缩。</p>
+<p>瀑布模型的误读</p>
+<p>瀑布模型：</p>
+<p>1970 年，Winston Royce 发表了《Managing the Development of Large Software Systems》，讨论如何管理大型软件开发，降低项目延期、超预算和失败的风险。</p>
+<p>文章展示了一种线性的软件开发流程：需求分析、设计、编码、测试，最后投入运行。这张图后来与「瀑布模型」紧密联系在一起。</p>
+<p>这个瀑布模型后来被奉为软件开发模型的圭臬，但这其实是有损压缩，并非是 Royce 的原意。</p>
+<p>Royce 画完这张图，紧接着就说：照这种方式实施，风险很大，容易导致失败。</p>
+<h2>为什么？</h2>
+<p>因为这个流程隐藏了一个乐观假设：大多数问题都能通过相邻阶段之间的反馈解决。</p>
+<p>例如：</p>
+<ul>
+<li>编码时发现局部设计不好 → 修改一下设计；</li>
+<li>测试时发现代码错误 → 回去修代码。</li>
+</ul>
+<p>只要回退范围不大，进度似乎仍然可控。</p>
+<p>但现实中的问题可能远比这复杂。</p>
+<p>例如，一个控制算法在数学上完全正确，却无法在规定的控制周期内完成计算。此时，简单修改几行代码可能无济于事。我们可能需要更换算法、重新设计系统，甚至重新协商需求。</p>
+<p>瀑布模型好像就很难应付了。</p>
+<p>怎么办？</p>
+<p>Royce 提出了一条重要建议：Do It Twice。</p>
+<p>在正式交付之前，先构建一个 pilot model（试验性系统），尽早探索最危险、最不确定的技术问题，再根据发现的问题开发正式版本。</p>
+<p>回到「知识的有损压缩」：如果我们只记住那张线性流程图，却遗漏了 Royce 对它的批评和后续改进建议，那么我们得到的知识虽然更简单，却也可能因此产生误解。</p>
+<p>要尽量减小压缩的损失，但真正好的教学不是追求“无损压缩”，而是“按需压缩”——决定此刻应该省略什么、保留什么，以及什么时候把省略的部分补回来。</p>
+<hr>
+<p>PS：选取了这一讲对我最有启发的内容，含 AI 辅助生成内容。我的笔记也是一个巨大的对蒋老师课程的有损压缩（捂脸）。</p></div>
+      <a class="next" href="../post-5349b4a40773d4dfe6e2/index.html"><small>Read next</small>4# Multi-Agent 的思路</a>
+    </article>
+  </main>
+</body>
+</html>

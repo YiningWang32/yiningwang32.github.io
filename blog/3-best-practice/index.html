@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>3# Best Practice · Yining Wang</title>
+  <meta name="description" content="3# Best Practice">
+  <link rel="icon" href="../../assets/smile.svg">
+  <link rel="stylesheet" href="../../desk.css">
+  <link rel="stylesheet" href="../blog.css">
+</head>
+<body class="reading">
+  <header>
+    <a class="home-link" href="../../index.html"><img src="../../assets/smile.svg" alt="" width="33" height="33">My desk</a>
+  </header>
+  <main id="pages">
+    <nav aria-label="Sections">
+      <a href="../../index.html#projects">Projects</a>
+      <a href="../../index.html#thoughts">Thoughts</a>
+      <a href="../../index.html#writing" aria-current="page">Writing</a>
+      <a href="../../index.html#journey">Journey</a>
+      <a href="../../index.html#picks">Picks</a>
+      <a href="../../index.html#coffee">Chat</a>
+    </nav>
+    <article class="reader">
+      <small>Build · Yining Wang · 2026-09-17</small>
+      <h1>3# Best Practice</h1>
+      
+      
+      <div class="refs"><a href="https://mp.weixin.qq.com/s/Vt9jqBDmeys44sRKHHDSeg" target="_blank" rel="noopener">Read on WeChat</a></div>
+      <div lang="zh-CN"><p>生成式软件工程学习笔记 · NJU 26 秋</p>
+<p>写在前面：</p>
+<p>随着课程内容逐渐深入，我碰到的不懂的东西越来越多了，怎么办呢？</p>
+<p>我想到 Melody 公众号的一个观点：“笔记做得越多，学得越慢”，里面讲了一个童子军远足的故事：为了让整个队伍更快地到达终点，主人公就让走得最慢的人做排头，把他背包里的东西分给其他小朋友帮忙背。</p>
+<p>这个故事就告诉我们，解决瓶颈最重要的就是这八字箴言：服从瓶颈、服务瓶颈。</p>
+<p>学习的流程是接收信息 — 整理信息（做笔记）— 内化信息 — 应用，而内化信息往往会造成“瓶颈”，所以要“服务瓶颈”，让做笔记的速度（里面的信息量）服从消化的速度。</p>
+<p>知识的内化，需要丰富多维的上下文。学的越多，知识就会互相呼应。所以我决定，这个笔记系列不求“大而全”，而求记录对我自己的启发、我自己的实践。</p>
+<hr>
+<p>第三节课，主题是软件仓库管理。这节课很大一部分都在讲 Git 的由来、使用方法、底层原理和工程细节。对我来说，这些内容相当陌生。不过，听完这节课后，我有了版本管理意识，知道要让 AI“小步提交”了。</p>
+<h2>01 Git 是什么、怎么用</h2>
+<p>你在做一个项目的时候，肯定不是一次性完成的。</p>
+<p>Git 诞生之前，版本管理的最直接方法是：复制整个目录，叫作“作业 v1”“作业 v2”......可问题是，这些版本分别从哪里来、谁改了什么、为什么这样改，很快就说不清了。</p>
+<p>后来 Git 诞生了。但 Git 不是简单地帮你保存整个项目 v1、v2 的工具，而是让你能够把项目的变化记录下来，并在需要的时候回到过去的版本（Git 的本质是把项目组织成用 Atomic Change 推进的快照）。如果你对项目做了任何的改动，要立即做一次 Git。</p>
+<p>本文无意成为一篇 Git 的使用教程（蒋老师说，如果要学这个，推荐去看他的操作系统课）。但我要在这里推荐一个增加学习效率的方法——在 AGENTS.md 里面写：</p>
+<p>在做任何 Git 操作之前，都逐个检查文件变化，并为我（新手）解释是否符合 Best Practice，为什么，以及相关的 Git 概念。</p>
+<p>这样，Git 就不再只是一个需要背命令的工具，而变成了一个可以在真实开发过程中逐渐理解的工作流。你就会慢慢理解：</p>
+<ul>
+<li>什么时候做 git add</li>
+<li>什么时候做 git commit</li>
+<li>git commit 的 message 怎么写</li>
+</ul>
+<p>相应地，在碰到新鲜工具的时候，你都可以问一问：它的 Best Practice 是什么？</p>
+<h2>02 惊人的注意力</h2>
+<p>Git 知识可能不是最重要的，更重要的是，你需要有“惊人的注意力”，注意到未知、追问为什么。</p>
+<p>例如，你可以发现 AI 出来之后，GitHub 上满屏 unicode 框图的 AI slop README 越来越多了，你也不愿意读。而前 AI 时代，有些老项目的 README 就写得非常好：它们「很短，但包含了意图，架构概述，以及必要的链接」。</p>
+<p>有了 AI 之后，你随时可以追问「这个 README 为什么没有 slop 感」，甚至制作一个 Skill，让你的 agent 学会怎么写没有 slop 感的 README。（看来我的 AI slop README 应该改了哈哈，我原来的公众号排版也有一种slop感，已改）</p>
+<p>这个使用“惊人的注意力”的思路可以泛化。</p>
+<p>你可以让每一次阅读都成为学习。</p>
+<p>拿到问题先在脑中自己做一遍，再和作者/教科书对比——一致说明已掌握；比你好，想为什么；你比他好，是万分之一的大惊喜。</p>
+<h2>03 尾声</h2>
+<p>其实这节课还提到了一些架构设计经验，但我目前还听不懂，因此这里先不记录。</p>
+<p>我觉得这节课改变我的地方在于，它让我有了问 AI Best Practice 的习惯。这真的很重要。</p></div>
+      <a class="next" href="../post-a583191a1f6d0a42def1/index.html"><small>Read next</small>2# 上下文工程-AI时代的学习</a>
+    </article>
+  </main>
+</body>
+</html>
