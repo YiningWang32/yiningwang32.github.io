@@ -31,7 +31,7 @@ const notes = {
   ielts:['Why wait a year to take IELTS?', 'On her first practice test, Yining got a 5 in listening and a 5.5 in reading. She was afraid of getting a low score. She’d been treating the score she wanted as the minimum she needed just to start.', 'essay', 'turn','score'],
   turn:['What finally got her started?', 'In November, friends encouraged her to give it a try. While planning with AI, she realized how much the fear of a low score was holding her back. She started by practicing listening.', 'essay','score','note'],
   note:['What does “Start before you’re ready” mean to her?', 'Almost a year passed between Yining’s first practice test in January and the real exam on December 19. In her essay she writes that starting was what helped her feel ready.', 'note','turn','score'],
-  score:['How did the exam go?', 'She scored 7.0 overall, with a 7.5 in listening. She ran out of time with just a few sentences left to write in Task 1.', 'essay','turn','note'],
+  score:['How did the exam go?', 'Yining took IELTS on December 19 and scored 7.0 overall, with a 7.5 in listening.', 'essay','turn','note'],
   topics:['What could we talk about?', 'She’s curious about AI and product management, education, going global, and switching to tech. She’d also love to hear what you’ve been excited about lately.', 'coffee','coffee','study'],
   coffee:['Can we grab coffee in Xianlin?', 'Yining welcomes students, alumni and people from other fields. Send her a short introduction, a time that works for you, and something you’d like to chat about. She’ll need to confirm the time herself.', 'coffee','topics'],
   book:['What book does she keep coming back to?', 'Self as Method, a conversation between Xiang Biao and Wu Qi. Yining picks it up whenever she feels a little lost. She says it changed how she sees both the world and herself.', 'book','note'],
@@ -61,11 +61,12 @@ const chineseReplies = {
   how:'它把 B 站和小红书的首页变成搜索框。找到网课后，还可以让插件帮你留在当前标签页。',
   ielts:'第一次雅思模考听力 5 分、阅读 5.5 分。艺凝害怕考得不够好，把理想成绩当成了起点，迟迟不敢开始。',
   turn:'11 月，朋友们鼓励她试一试。和 AI 一起做计划时，她意识到是对分数的担心让她迟迟不敢开始，于是从听力练起。',
-  score:'雅思总分 7.0，听力 7.5。',
+  score:'艺凝在 12 月 19 日考了雅思，总分 7.0，听力 7.5。',
   unknown:'这件事在艺凝的笔记里没有提到。可以直接发邮件问她。'
 }
 let previous
 function matchQuestion(text) {
+  if (/\bgpa\b|绩点/i.test(text)) return 'unknown'
   if (/talk about|chat about|interests?|curious about|聊什么|兴趣|感兴趣/i.test(text)) return 'topics'
   if (/coffee|meet up|grab a cup|make friends|alumn|xianlin|gulou|约聊|咖啡|交朋友|校友|仙林|鼓楼/i.test(text)) return 'coffee'
   if (/contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)) return 'contribute'
@@ -77,8 +78,12 @@ function matchQuestion(text) {
   }
   if (/hometown|journey|zhangjiagang|jiangsu|where.*from|家乡|江苏|张家港|哪里人/i.test(text)) return 'journey'
   if (/where.*study|what.*study|what.*major|who is yining|who are you|university|college|nanjing|\bnju\b|introduce yourself|about yourself|专业|读什么|学校|大学|哪里.*(读书|上学)|南京|自我介绍|你是谁/i.test(text)) return 'study'
-  if (/ielts|雅思/i.test(text) || ['ielts','turn','score','note','writing'].includes(previous)) {
-    if (/scor|result|how.*exam go|how did.*do|几分|成绩|结果/i.test(text)) return 'score'
+  if (/ielts|雅思|how did the exam go/i.test(text) || ['ielts','turn','score','note','writing'].includes(previous)) {
+    if (/scor|band|result|how.*exam go|how did.*do|几分|多少分|成绩|结果/i.test(text)) {
+      if (/speaking|reading|writing|口语|阅读|写作/i.test(text)) return 'unknown'
+      return 'score'
+    }
+    if (/when.*(take|sit|exam|test)|exam date|哪天|几月|什么时候|啥时候/i.test(text)) return 'score'
     if (/chang|got her started|next|then|encourag|后来|之后/i.test(text)) return 'turn'
     if (/ielts|雅思|^why\b|^为什么[？?]?$/i.test(text)) return 'ielts'
   }
@@ -90,7 +95,7 @@ function matchQuestion(text) {
   if (/qing dao|qingdao|轻刀快马/i.test(text)) return 'youth'
   if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text)) return 'episode'
   if (/whynot|why not\s?tv|tairan|何泰然/i.test(text)) return 'interviews'
-  if (/podcast|listen|播客|picks|recommend|favorites?/i.test(text)) return 'podcast'
+  if (/podcast|listen|播客|picks|recommend/i.test(text)) return 'podcast'
   if (/attention|distract|best thing about AI|注意力/i.test(text)) return 'attention'
   if (['project','why','how','install'].includes(previous)) {
     if (/^why\b|inspir|为什么/i.test(text)) return 'why'
@@ -117,7 +122,7 @@ function suggest(container, id) {
 }
 function localAnswer(text,id) {
   const chinese = /[\u3400-\u9fff]/.test(text)
-  if (!['coffee','ielts','turn','score','project','why','how'].includes(id)) {
+  if (!/ielts|雅思/i.test(text) && !['coffee','ielts','turn','score','project','why','how'].includes(id)) {
     const query = text.toLowerCase()
     const posts = xhsPosts.filter(post => !post.blog &&
       (query.includes(post.title.toLowerCase()) || post.topics.some(topic => query.includes(topic))))
@@ -222,6 +227,7 @@ async function answer(text,id) {
     updateInput()
   }
   const {answer:reply,source} = result || localAnswer(text,id)
+  if (source === 'email') id = 'unknown'
   response.textContent = reply
   addSource(turn,source,mail)
   previous = id
