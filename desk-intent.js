@@ -16,9 +16,32 @@ function aboutYining(text,previous) {
   return Boolean(previous && previous!=='advice' && /^(?:那|后来|还有|更具体)?(?:课程|口语|阅读|写作|听力|分数|总分|成绩|结果|什么时候出发|预算多少|下一站|有计划吗|为什么|还有|然后|比如|讲过书吗|怎么用|怎么安装|why|what about (?:speaking|writing|reading|listening)|tell me more)(?:呢|怎么样)?[？?。！!]*$/i.test(text))
 }
 
+// These are the little red phone's lines, not claims about Yining.
+const phoneReplies = {
+  missing:{zh:'诶，怎么突然想起我啦？',en:'Oh hey, what made you think of me?'},
+  affection:{zh:'哎呀，这句得说给艺凝本人听啦。',en:'Aw, that one’s for Yining herself.'},
+  relationship:{zh:'哈哈，这题得艺凝本人来接电话。',en:'Ha, Yining will have to take this call herself.'},
+  teasing:{zh:'小红电话可不替她猜。',en:'I’ll leave that one to her.'}
+}
+
+function phoneIntent(text,previous) {
+  const line = text.normalize('NFKC').toLowerCase().trim()
+    .replace(/[\s\p{P}\p{Extended_Pictographic}\uFE0F]+$/gu,'').replace(/[啊呀呢吗嘛啦哦哇吧哈]+$/,'')
+  if (/^(?:艺凝[，, ]*)?(?:我)?(?:突然|有点|真的|好|很|特别|超)*想(?:念)?你了?$|^(?:i |i've |i’ve )?(?:really |so )?(?:miss|missed|been missing) you(?: so much| a lot)?$/.test(line)) return 'missing'
+  if (/^(?:我)?(?:好|很|真的|超)?(?:喜欢|爱)你了?$|^(?:i )?(?:really )?(?:love|like) you$/.test(line)) return 'affection'
+  if (/^(?:那|所以|想问一下|请问|好奇一下)?(?:艺凝|你|她)?(?:现在|最近|到底|也|已经)*(?:有(?:没有)?(?:喜欢|暗恋|心动|在意)的(?:人|男生|女生)|有(?:没有)?(?:对象|[男女]朋友|伴侣|crush)|(?:是|还是)?单身|(?:在)?谈恋爱|喜欢谁|喜欢的人是(?:谁|我)|(?:会不会|会|也)?(?:喜欢|爱|想|想念)我|想不想我|喜不喜欢我)(?:了|没|是谁)?$/.test(line)) return 'relationship'
+  if (/^(?:are you (?:single|dating(?: anyone| someone)?|seeing (?:anyone|someone)|in a relationship)|do you (?:have (?:a (?:crush(?: on (?:someone|anyone|me))?|partner|boyfriend|girlfriend)|someone you like)|(?:like|love|miss) (?:me|someone|anyone)(?: too)?)|who do you (?:like|have a crush on))$/.test(line)) return 'relationship'
+  if (Object.hasOwn(phoneReplies,previous) && /^(?:那你|你|是不是我|是我|是谁|谁|真的|is it me|what about you|who)$/.test(line)) return 'teasing'
+}
+
+matchQuestion.chatReply = (id,lang) => Object.hasOwn(phoneReplies,id)
+  ? {id,answer:phoneReplies[id][lang],source:'chat',citations:[]} : null
+
 function matchQuestion(text, previous) {
   if (restricted.test(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}/i.test(text)) return 'private'
   if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^(?:你(?:觉得|认为|看))?我/.test(text)) return 'private'
+  const phone = phoneIntent(text,previous)
+  if (phone) return phone
   if (!aboutYining(text,previous)) return 'advice'
   if (/厦门|天津|重庆|川渝|北京|九寨沟|成都|xiamen|chongqing|tianjin|beijing|chengdu|哈贝马斯|金钱心理学|大炮打蚊子|金榜题名|公共空间|纸质书|整理衣|上下文工程|multi-agent/i.test(text)) return 'passage'
   if (/东南大学|复旦|清华|北大|南洋大学|东大|南开大学|southeast university|fudan university/i.test(text)) return 'unknown'

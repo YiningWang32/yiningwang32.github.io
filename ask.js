@@ -313,7 +313,9 @@ function cancelAnswer() {
 }
 async function answer(text,id) {
   if (pending) return
-  if (!['private','unknown','advice'].includes(id) && !facts[id]?.lines.length) id = 'passage'
+  const chinese = /\p{Script=Han}/u.test(text)
+  let result = matchQuestion.chatReply(id,chinese ? 'zh' : 'en')
+  if (!result && !['private','unknown','advice'].includes(id) && !facts[id]?.lines.length) id = 'passage'
   start.hidden = true
   restart.hidden = false
   follow.hidden = true
@@ -325,11 +327,9 @@ async function answer(text,id) {
   mail.href = email + '?subject=Ask%20me%20anything&body=' + encodeURIComponent(text)
   element(line,'p',text)
   const area = dialog.querySelector('.pages')
-  const chinese = /\p{Script=Han}/u.test(text)
   const response = element(turn,'div',chinese ? '让我想想…' : 'Let me think…','reply')
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
-  let result
   const online = id==='passage' || id==='advice'
   if (!online) recent.length = 0
   if (endpoint && online) {
@@ -375,8 +375,9 @@ async function answer(text,id) {
   const number = showReply(turn,response,reply,citations,source)
   if (source!=='social' && source!=='advice') addSource(turn,source,mail,number)
   previous = id
-  lastContext = source==='email' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
+  lastContext = source==='email' || source==='chat' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
   follow.replaceChildren()
+  if (source==='chat') return
   follow.hidden = false
   for (const key of notes[id].slice(1)) suggest(key,chinese)
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
