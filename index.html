@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="desk-api" content="https://yining-desk.ask-yining.workers.dev/ask">
   <title>Yining Wang</title>
   <meta name="description" content="Yining Wang’s desk. A browser extension, handwritten thoughts and a few personal favorites.">
   <link rel="icon" href="assets/smile.svg" type="image/svg+xml">
   <link rel="preload" href="assets/objects.webp" as="image">
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
-  <link rel="stylesheet" href="desk.css?v=7">
+  <link rel="stylesheet" href="desk.css?v=8">
+  <link rel="stylesheet" href="ask.css?v=1">
   <script src="type.js" defer></script>
   <script src="writing-index.js?v=5" defer></script>
   <script src="desk.js?v=7" defer></script>
-  <script src="twin.js?v=6" defer></script>
+  <script src="ask.js?v=1" defer></script>
 </head>
 <body>
 <header>
@@ -209,31 +211,48 @@
           </form>
         </details>
       </article>
-      <div class="socials">
+      <div class="socials" id="socials">
         <a href="mailto:erinwang2007@163.com">Say hello <span>erinwang2007@163.com ↗</span></a>
         <a href="https://xhslink.cn/o/g5iKmFcuNr" target="_blank" rel="noopener">Xiaohongshu <span>@N1ng ↗</span></a>
         <div>Douyin <span lang="zh-CN">提拉柠苏的随想</span></div>
         <a href="https://mp.weixin.qq.com/s/56qmIRPDfmxdbAlHHeOAOw" target="_blank" rel="noopener" aria-label="Read a post from my WeChat official account, 提拉柠苏">WeChat <span lang="zh-CN">提拉柠苏 ↗</span></a>
       </div>
-      <article class="chat" id="hello">
-        <h2 class="phone"><i aria-hidden="true"></i>Ask my desk</h2>
-        <div id="conversation" role="log" aria-label="Conversation"></div>
-        <div class="prompts">
-          <button>What are you up to?</button>
-          <button>Coffee chat?</button>
-          <button>What have you written?</button>
-          <button>Watch the demo</button>
-          <button>How did you get started?</button>
-          <button>Recommend a podcast</button>
-        </div>
-        <form>
-          <input aria-label="Your question" placeholder="Ask me anything…" required maxlength="400">
-          <button>Ask</button>
-        </form>
-        <p id="chat-status" role="status">Answers are based on my notes.</p>
-      </article>
     </section>
   </div>
 </main>
+<button class="dial phone" aria-label="Ask my desk" aria-haspopup="dialog" aria-controls="phonebook"><span>Ask my desk</span><i aria-hidden="true"></i></button>
+<dialog id="phonebook" aria-labelledby="desk-title">
+  <div class="sheet">
+    <div class="mast phone">
+      <i aria-hidden="true"></i>
+      <div>
+        <h2 id="desk-title">Ask my desk</h2>
+        <p>From Yining’s public notes</p>
+      </div>
+      <button class="restart" hidden aria-label="Start over" title="Start over">↺</button>
+      <button class="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="ai-choice" hidden>
+      <input id="use-ai" type="checkbox" autocomplete="off">
+      <span>Use Cloudflare AI
+        <span>Sends each question and up to 3 recent AI exchanges to Cloudflare. AI can make mistakes.</span>
+      </span>
+    </label>
+    <div class="pages">
+      <div class="begin">
+        <div class="prompt-title">Where should we start?
+          <svg viewBox="0 0 40 38" aria-hidden="true"><path d="M8 13 12 4M15 20 31 9M20 28 32 26"/></svg>
+        </div>
+        <div class="suggestions"></div>
+      </div>
+      <div class="transcript" role="log" aria-label="Conversation"></div>
+      <div class="follow"></div>
+    </div>
+    <form class="question-box">
+      <input autofocus aria-label="Your question" placeholder="Ask about Yining…" autocomplete="off" maxlength="400" required>
+      <button aria-label="Ask" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
+    </form>
+  </div>
+</dialog>
 </body>
 </html>

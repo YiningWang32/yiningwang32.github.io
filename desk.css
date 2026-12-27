@@ -125,18 +125,18 @@ h3 {margin-top:1.8em;font-size:1.3rem}
 article p {margin:.85em 0;font:400 1.1rem/1.75 var(--sans)}
 article a {font-weight:600}
 article a:hover {text-decoration-style:solid;text-decoration-thickness:2px}
-:is(#picks h2,.timeline,.sources) a {position:relative;color:inherit;text-decoration:none}
+:is(#picks h2,.timeline) a {position:relative;color:inherit;text-decoration:none}
 :is(#picks h2,.timeline) a {font-weight:inherit}
-:is(#picks h2,.timeline,.sources) a::after {
+:is(#picks h2,.timeline) a::after {
   content:"";display:inline-block;vertical-align:-.14em;margin-left:.3em;
   width:clamp(16px,.68em,20px);aspect-ratio:1;background:currentColor;opacity:.56;
   mask:url(assets/link.svg) center/contain no-repeat
 }
 :is(#picks h2,.timeline) a::after {position:absolute;left:100%;top:50%;transform:translateY(-46%)}
-:is(#picks h2,.timeline,.sources) a:is(:hover,:focus-visible,:active) {
+:is(#picks h2,.timeline) a:is(:hover,:focus-visible,:active) {
   color:var(--blue);text-decoration:underline solid;text-decoration-thickness:.07em
 }
-:is(#picks h2,.timeline,.sources) a:is(:hover,:focus-visible,:active)::after {opacity:1}
+:is(#picks h2,.timeline) a:is(:hover,:focus-visible,:active)::after {opacity:1}
 article p:last-child {margin-bottom:0}
 .search {display:block;max-width:490px;margin:1.8rem auto}
 .search img {display:block;width:100%;height:auto;border-radius:99px}
@@ -209,22 +209,6 @@ figcaption {margin-top:.75rem;font-size:.92rem;color:#555}
 .socials a span {color:var(--blue)}
 .socials span {font-weight:450;font-size:1rem;overflow-wrap:anywhere;text-align:right}
 .socials a:hover span {text-decoration:underline}
-.chat {background:#fffefa;border:1px solid #2222;box-shadow:2px 6px 16px #2020220a;padding:clamp(20px,4vw,34px)}
-.chat h2 {display:flex;align-items:center;gap:.8rem;margin-bottom:1.1rem}
-.chat h2 i {width:2em;transform:rotate(var(--tilt))}
-#chat-status {font-size:.9rem;color:#62625d;margin:.75rem 0 0}
-#conversation {max-height:50svh;overflow:auto;overflow-wrap:anywhere}
-#conversation p {background:#f3f2ec;border-radius:14px 14px 14px 2px;width:fit-content;max-width:92%;font-size:1rem;padding:10px 14px;margin:0 0 12px}
-#conversation .sources {display:flex;gap:.5rem 1rem;flex-wrap:wrap;margin-top:.5rem;font-size:.95rem}
-#conversation .question {background:#dce9ff;margin-left:auto;border-radius:14px 14px 2px 14px}
-#conversation .question .sources {font-size:.84rem;color:var(--blue);margin-top:.18rem}
-.chat button,.chat input {font:inherit;min-height:44px;padding:7px 14px;border:1px solid #164be54d;border-radius:22px;background:none;color:var(--blue);cursor:pointer}
-.chat button:is(:hover,:focus-visible),.chat form button {color:white;background:var(--blue)}
-.chat button:disabled {opacity:.55;cursor:wait}
-.prompts,.chat form {display:flex;gap:.5rem}
-.prompts {flex-wrap:wrap}
-.chat form {margin-top:1.2rem}
-.chat input {min-width:0;flex:1;cursor:text;color:var(--ink)}
 
 @media (max-width:1080px) {
   .reading header {padding-inline:4%}
@@ -263,13 +247,10 @@ figcaption {margin-top:.75rem;font-size:.92rem;color:#555}
   #invitation {grid-template-columns:minmax(0,1fr)}
   .socials>* {font-size:1rem}
   .socials span {font-size:.9rem}
-  .prompts button {padding:5px 10px;font-size:.9rem}
 }
 @media (max-width:380px) {
   #desk nav a {font-size:1.2rem}
   .timeline h2 {font-size:6vw}
-  .chat {padding-inline:12px}
-  .chat input {padding-inline:10px}
 }
 @media (prefers-reduced-motion:reduce) {
   #desk nav a,#desk nav i,.sticky,.sticky .paper,.sticky::after {transition:none!important}
