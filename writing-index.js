@@ -1,26 +1,5 @@
 // Generated from posts by build-blog.cjs
-const blog = [
-  {
-    "slug": "it-took-me-almost-a-year-to-take-ielts",
-    "title": "It took me almost a year to take IELTS",
-    "summary": "I scored 5 in listening and 5.5 in reading on my first IELTS mock test in January. By the time I sat the exam in December, the hardest part had been getting past my fear of not being good enough."
-  },
-  {
-    "slug": "astra-ultra",
-    "title": "Why I’d use a cannon to swat a mosquito",
-    "summary": "If your AI budget covers everything on your to-do list, how much is left for the weird idea you just had? Exactly zero. That’s the thinking behind my Astra Ultra theory. I want a few tokens left over for curiosity."
-  },
-  {
-    "slug": "onepage-focus",
-    "title": "How I took my attention back",
-    "summary": "I went to Bilibili for a lecture and lost half a day. During finals, I built OnePage Focus to turn two feeds into search boxes and keep me on the tab I meant to be on."
-  },
-  {
-    "slug": "whynottv",
-    "title": "The art of a good follow-up",
-    "summary": "What keeps me listening to WhynotTV is the way Tairan He asks his next question. He has the technical depth to spot a small detail, and the patience to see where it leads."
-  }
-]
+const blog = []
 const xhsPosts = [
   {
     "title": "南大 Coffee Chat｜此贴长期有效",

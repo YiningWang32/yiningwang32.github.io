@@ -39,7 +39,7 @@ function addSources(bubble, links) {
   conversation.scrollTop = conversation.scrollHeight
 }
 
-// Extra details from Yining’s demo, essay and podcast post, shared by both chat modes.
+// Extra details from Yining’s demo and picks, shared by both chat modes.
 const stories = {
   intro: 'I’m Yining Wang. I’m from Zhangjiagang, Jiangsu, and I study at Nanjing University.',
   attention: 'For me, the best thing about AI is that I can use it to reclaim my attention. I used it to build OnePage Focus so I could get to a lecture without getting pulled into a feed.',
@@ -47,15 +47,12 @@ const stories = {
   howFocus: 'OnePage Focus hides the feeds on Bilibili and Xiaohongshu so I can go straight to search. If I turn on “Focus on this tab,” switching tabs brings me right back until I click “End focus.”',
   install: 'Download the ZIP from GitHub, unzip it and follow the steps in the README. The demo shows how I use it during finals.',
   contribute: 'I’d love help hiding recommendations on more sites. You can find the code on GitHub or email me.',
-  slack: 'I borrowed the idea of “slack” from the book Scarcity. If I spend my entire AI allowance on my to-do list, there’s nothing left for a strange little idea I want to try just because I’m curious.',
   interviews: 'I’d start with WhynotTV. I love how calm Tairan He is, and you can hear his technical background in his follow-ups. He’ll catch a detail and connect it to something his guest said earlier.',
   episode: 'I’d start with episode 4 of WhynotTV. I was struck by how early Jiayi Weng thought about investing in his future. He was already working through high school math in middle school.'
 }
 
 function findNote(text) {
-  const writing = ['All writing','/blog/']
-  const focus = ['OnePage Focus transcript','/blog/onepage-focus/']
-  const podcast = ['My WhynotTV post','/blog/whynottv/']
+  const writing = ['Writing','#writing']
   const profile = ['Xiaohongshu · @N1ng',document.querySelector('.socials a[href*="xhslink.cn"]').href]
   const chinese = /[\u3400-\u9fff]/.test(text)
   if (/coffee|grab a cup|make friends|alumn|xianlin|gulou|咖啡|约聊|交朋友|校友|仙林|鼓楼|约个?时间聊/i.test(text)) {
@@ -66,10 +63,7 @@ function findNote(text) {
   }
   if (/what (are you|is yining) (most |currently )?curious about|your interests|what.*(chat|talk) about|感兴趣|兴趣|好奇什么|对什么好奇|聊什么/i.test(text)) {
     const interests = [...document.querySelectorAll('#interests li')].map(li => li.textContent).join('. ') + '.'
-    return {text:chinese ? '我对 AI 产品、设计、跨境电商和产品出海感兴趣。也可以聊专业选择、教育社会学、跨文化交流、自媒体、信息源、文科生转码、vibe coding 和日常 AI 工作流。' : interests, links:[['Chat','#coffee']], exact:true}
-  }
-  if (/astra ultra|cannon|mosquito|token|slack|scarcity|大炮|蚊子|余闲|稀缺|公众号.*(文章|写)|wechat.*(post|essay|article)/i.test(text)) {
-    return {text:stories.slack, links:[['Astra Ultra','/blog/astra-ultra/'], ['English excerpt','#writing'], ['WeChat edition',document.querySelector('.original').href]]}
+    return {text:chinese ? '我想聊 AI 与产品、教育、出海与国际化，还有转码。' : interests, links:[['Chat','#coffee']], exact:true}
   }
   const query = text.toLowerCase()
   const posts = xhsPosts.filter(post => !post.blog && (query.includes(post.title.toLowerCase()) || post.topics.some(topic => query.includes(topic))))
@@ -78,7 +72,7 @@ function findNote(text) {
     return {text:'I have the title' + (posts.length > 1 ? 's' : '') + ' but no full text here. Look for ' + titles + ' on my Xiaohongshu profile.', links:[profile], exact:true}
   }
   if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text) && !/qing dao|轻刀快马/i.test(text)) {
-    return {text:stories.episode, links:[podcast,['WhynotTV #4','https://www.youtube.com/watch?v=I0DrcsDf3Os'], ['My pick','#whynottv']]}
+    return {text:stories.episode, links:[['WhynotTV #4','https://www.youtube.com/watch?v=I0DrcsDf3Os'], ['My pick','#whynottv']]}
   }
   const picks = [
     [/\bbooks?\b|reading|xiang biao|wu qi|self as method|把自己作为方法|推荐.*书/i, 'self-as-method', 'https://link.springer.com/book/10.1007/978-981-19-4953-1'],
@@ -97,7 +91,6 @@ function findNote(text) {
       const title = document.querySelector('#' + id + ' h2')
       return [title.textContent, url || title.querySelector('a').href]
     })
-    if (matches.some(([, id]) => id === 'whynottv')) links.push(podcast)
     links.push(['See my picks', matches.length === 1 ? '#' + matches[0][1] : '#picks'])
     if (matches.length === 1) {
       const id = matches[0][1]
@@ -113,7 +106,7 @@ function findNote(text) {
   const install = /github|install|download|安装|下载/i.test(text)
   if (contribute || install || /one\s?page|focus|extension|project|built|build|bilibili|demo|video|演示|项目|一页专注|插件|防分心|首页推荐|屏蔽推荐/i.test(text)) {
     const github = ['GitHub & setup',document.querySelector('#projects a').href]
-    const links = [['Watch the demo','#demo'], focus, ['OnePage Focus','#projects'], github]
+    const links = [['Watch the demo','#demo'], ['OnePage Focus','#projects'], github]
     if (contribute) {
       return {text:stories.contribute, links:[github, ['Email me',email]]}
     }
@@ -123,7 +116,8 @@ function findNote(text) {
     return {text:why ? stories.whyFocus : stories.howFocus, links}
   }
   if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|公众号|文章|博客|帖子|笔记|写过|小红书.*(发|写)/i.test(text)) {
-    const links = blog.map(article => [article.title,'/blog/' + article.slug + '/'])
+    if (!blog.length) return {text:chinese ? '博客暂时留白。' : 'There are no posts here right now.', links:[writing], exact:true}
+    const links = [...document.querySelectorAll('#writing h2 a')].map(a => [a.textContent,a.getAttribute('href')])
     return {text:'I write in Chinese, with a short English summary for each piece. Here’s a selection.', links:[writing,...links,profile], exact:true}
   }
   if (/contact|e-?mail|reach you|social|xiaohongshu|wechat|douyin|say hello|微信|小红书|抖音|邮箱/i.test(text)) {
@@ -141,7 +135,7 @@ function findNote(text) {
     return {text:stories.intro, links:[['Journey','#journey'], ['Nanjing University',document.querySelector('.timeline a').href]]}
   }
   if (thought?.[1] === 'attention' || (!thought && /\bAI\b/i.test(text))) {
-    return {text:stories.attention, links:[['My thought','#attention'], focus, ['OnePage Focus','#projects'], ['Watch the demo','#demo']]}
+    return {text:stories.attention, links:[['My thought','#attention'], ['OnePage Focus','#projects'], ['Watch the demo','#demo']]}
   }
   if (thought) {
     const note = document.getElementById(thought[1])

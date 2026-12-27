@@ -55,7 +55,7 @@ function makeDraggable(item) {
 
   item.draggable = false
   item.onpointerdown = start => {
-    if (!start.isPrimary || start.button !== 0 || start.target.closest('.notes a')) return
+    if (!start.isPrimary || start.button !== 0) return
     cancelAnimationFrame(frame)
     wobble?.cancel()
     moved = false
@@ -119,24 +119,41 @@ for (const item of objects) {
   nav.append(link)
 }
 
+const writing = document.querySelector('#writing')
+if (blog.length) writing.querySelector('.blank').remove()
+for (const post of blog) {
+  const article = document.createElement('article')
+  const category = document.createElement('small')
+  category.textContent = post.category
+  const heading = document.createElement('h2')
+  const link = document.createElement('a')
+  link.href = 'blog/' + post.slug + '/' + (location.protocol === 'file:' ? 'index.html' : '')
+  link.textContent = post.title
+  heading.append(link)
+  article.append(category, heading)
+  writing.append(article)
+}
+
 function peelNote(note, peeled) {
   note.classList.toggle('peeled', peeled)
   note.title = peeled ? 'Put the note back' : 'Peel off the note'
   const button = note.querySelector('button')
-  button.setAttribute('aria-label', peeled ? button.textContent.trim() + ' Put the note back' : button.dataset.label)
+  button.setAttribute('aria-label', peeled ? button.textContent.trim() + ' ' + note.title : button.dataset.label)
 }
 
 for (const note of document.querySelectorAll('.sticky')) {
-  makeDraggable(note)
   const button = note.querySelector('button')
   button.dataset.label = button.getAttribute('aria-label')
   const corner = note.querySelector('.corner')
+  let press
+  note.onpointerdown = event => { press = event }
   note.addEventListener('click', event => {
     if (event.defaultPrevented || event.target === corner || event.target.closest('a')) return
+    if (event.detail && press && Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 6) return
     peelNote(note, !note.classList.contains('peeled'))
   })
 
-  // Only the folded corner pulls the paper away. The rest can still be dragged.
+  // Only the folded corner follows the pointer.
   corner.onpointerdown = start => {
     if (!start.isPrimary || start.button !== 0) return
     start.stopPropagation()
