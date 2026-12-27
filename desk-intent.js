@@ -23,7 +23,11 @@ function matchQuestion(text, previous) {
   if (previous==='score' && /^(那|你的|what about )?(口语|阅读|写作|speaking|reading|writing)(呢|怎么样)?[？?]?$/i.test(text)) return 'private'
   if (asksScore && /speaking|reading|writing|口语|阅读|写作|作文/i.test(text)) return 'private'
   if (/enfp|mbti|personality type|性格类型/i.test(text)) return 'enfp'
-  if (/travel|旅行|旅游/i.test(text)) return 'travel'
+  const travel = /旅行|旅游|环球游|(?:环游|周游|走遍|看看|看遍)(?:全|整个|外面的|更大的|这个)?(?:世界(?!杯)|地球)|去世界各地|\btravel\w*|\b(?:see|seeing|explore|exploring) (?:more of )?the world\b/i.test(text)
+  if (/去过多少个?国家|how many countries/i.test(text) ||
+      travel && /什么时候|何时|哪天|预算|计划|行程|下一站|去哪|\b(when|where|plans?|budget|itinerary)\b/i.test(text) ||
+      previous==='travel' && /^(?:那|你)?(?:什么时候出发|预算多少|下一站|有计划吗)/.test(text)) return 'unknown'
+  if (travel) return 'travel'
   if (/scroll|screen time|phone habit|刷手机|玩手机|屏幕时间/i.test(text)) return 'phone'
   if (/(wait|等).*(AI|GPT|答复|回复|回答)|(AI|GPT).*(wait|等|delay|分心|走神)/i.test(text)) return 'delay'
   if (/talk about|chat about|聊些?什么/i.test(text) || !specificCampus && /\binterests?\b|curious about|兴趣/i.test(text)) return 'topics'
