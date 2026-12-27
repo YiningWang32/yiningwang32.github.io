@@ -10,8 +10,8 @@ if (endpoint) {
   dialog.querySelector('.mast details').hidden = false
   field.setAttribute('aria-describedby','ai-note')
 }
-const facts = typeof deskFacts === 'undefined' ? {} : deskFacts
-const archive = typeof deskPassages === 'undefined' ? [] : deskStoryFor.authored(deskPassages)
+const catalogue = typeof deskSources==='function' && typeof deskPassages!=='undefined' && typeof deskFacts!=='undefined'
+  ? deskSources(deskPassages,deskFacts) : []
 const articleLinks = new Map([...document.querySelectorAll('#writing h3 a')].map(a => [a.textContent,a]))
 let previous
 function element(parent, tag, text = '', name = '') {
@@ -21,7 +21,7 @@ function element(parent, tag, text = '', name = '') {
   parent.append(node)
   return node
 }
-// Keep only consecutive cloud replies. Local questions stay in the browser.
+// Only successful searches enter the short conversation history.
 const recent = []
 let pending
 async function requestAnswer(question, signal) {
@@ -51,41 +51,20 @@ function citationURL({url,title,platform}) {
   }
 }
 
-function localAnswer(id,chinese,question) {
-  const card = Object.hasOwn(facts,id) && facts[id]
-  if (!card?.lines?.length) return
-  const citations = matchQuestion.cardLines(id,card.lines,question).map(({en,zh,title,url,platform,quote}) => ({
-    sentence:chinese ? zh : en,title,url,platform,quote
-  }))
-  if (!citations.length || !citations.every(c=>c.sentence?.trim() && c.quote?.trim() && citationURL(c))) return
-  return {id,answer:citations.map(c=>c.sentence).join(chinese ? '' : ' '),source:card.source,citations}
+// The Worker checks meaning. Here every sentence needs a full, published source.
+function verifiedCitation(c) {
+  if (typeof c?.sentence!=='string' || !c.sentence.trim() || !citationURL(c)) return false
+  const {sentence,quote,anchor,title,url,platform} = c
+  if (!catalogue.some(p=>p.title===title && p.url===url && p.platform===platform && p.quote===quote)) return false
+  return anchor===undefined || (typeof anchor==='string' && anchor.trim() && !/[\r\n]/.test(anchor) &&
+    sentence.includes(anchor) && (quote.includes(anchor) || title.includes(anchor)))
 }
 
-function supportedPassage(c,chinese,story) {
-  if (c.platform!=='blog' || !archive.some(p=>p.url===c.url && p.title===c.title && p.quote===c.quote)) return false
-  const {sentence,quote,anchor} = c
-  if (anchor!==undefined && (typeof anchor!=='string' || !anchor.trim() || !sentence.includes(anchor))) return false
-  if (story && quote.includes(story.proof)) {
-    const line = chinese ? story.zh : story.en
-    if (sentence===line.replace(/[【】]/g,'')) return anchor===line.match(/【(.+?)】/)?.[1]
-  }
-  return window.deskStoryFor?.excerpts(quote).some(line=>
-    sentence===(!chinese && /\p{Script=Han}/u.test(line) ? 'I wrote, “'+line+'”' : line))
-}
-
-function verifiedReply(data,chinese,question) {
+function verifiedReply(data,chinese) {
   const {id,source,answer,citations} = data
-  if (typeof id!=='string' || !Array.isArray(citations) || !citations.length ||
-      !citations.every(c=>typeof c?.sentence==='string' && c.sentence.trim() && citationURL(c)) ||
-      citations.map(c=>c.sentence).join(chinese ? '' : ' ')!==answer) return
-  if (id==='passage' && source==='writing') {
-    const story = window.deskStoryFor?.(question,recent)
-    if (citations.length<=2 && citations.every(c=>supportedPassage(c,chinese,story))) return data
-    return
-  }
-  const card = localAnswer(id,chinese,question)
-  if (card && source===card.source && card.citations.length===citations.length &&
-      citations.every((c,i)=>Object.entries(card.citations[i]).every(([key,value])=>c[key]===value))) return card
+  if (id==='grounded' && source==='writing' && Array.isArray(citations) &&
+      citations.length>=1 && citations.length<=3 && citations.every(verifiedCitation) &&
+      citations.map(c=>c.sentence).join(chinese ? '' : ' ')===answer) return data
 }
 
 function cite(parent,label,href,title,quotes) {
@@ -154,7 +133,7 @@ function cancelAnswer() {
 async function answer(text,id) {
   if (pending) return
   const chinese = /\p{Script=Han}/u.test(text)
-  let result = localAnswer(id,chinese,text)
+  let result
   let message = chinese ? '这个我没找到能引用的原文，先不答啦。' : 'I don’t have a source for that, so I’ll pass.'
   start.hidden = true
   restart.hidden = false
@@ -169,17 +148,19 @@ async function answer(text,id) {
   const response = element(turn,'div',chinese ? '让我想想…' : 'Let me think…','reply')
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
-  const online = id==='passage' || id==='advice'
-  if (!online) recent.length = 0
-  if (endpoint && online) {
+  if (id==='search' && !endpoint) {
+    message = chinese ? '本地预览无法检索原文，请打开在线网站再试。' : 'Search is unavailable in this preview. Please try the live site.'
+  } else if (id==='search' && navigator.onLine===false) {
+    message = chinese ? '现在离线，联网后再试吧。' : 'You’re offline. Please reconnect and try again.'
+  } else if (id==='search') {
     const request = new AbortController()
     pending = request
     updateInput()
-    const timeout = setTimeout(() => request.abort(), 20000)
+    const timeout = setTimeout(() => request.abort(), 35000)
     try {
       const data = await requestAnswer(text,request.signal)
       if (pending !== request) return
-      result = verifiedReply(data,chinese,text)
+      result = verifiedReply(data,chinese)
       if (result) {
         recent.push({question:text,answer:result.answer})
         if (recent.length > 3) recent.shift()
@@ -200,7 +181,7 @@ async function answer(text,id) {
     recent.length = 0
     response.textContent = message
   }
-  previous = result?.id || (id==='private' ? 'private' : 'unknown')
+  previous = result ? 'search' : (id==='private' ? 'private' : 'unknown')
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
 function closeDesk() {
