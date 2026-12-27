@@ -42,12 +42,12 @@ function addSources(bubble, links) {
 // Extra details from Yining’s demo and picks, shared by both chat modes.
 const stories = {
   intro: 'I’m Yining Wang. I’m from Zhangjiagang, Jiangsu, and I study at Nanjing University.',
-  attention: 'For me, the best thing about AI is that I can use it to reclaim my attention. I used it to build OnePage Focus so I could get to a lecture without getting pulled into a feed.',
-  whyFocus: 'During finals, I’d ask ChatGPT a question, then drift to another tab while I waited. On Bilibili, I once lost an afternoon before I even found my probability lecture. That’s why I built OnePage Focus.',
+  attention: 'I used AI to build OnePage Focus so I could get to a lecture without getting pulled into a feed.',
+  whyFocus: 'During finals, I’d switch tabs while waiting for ChatGPT to answer. Once I opened Bilibili to find a probability lecture and lost the whole afternoon to recommendations.',
   howFocus: 'OnePage Focus hides the feeds on Bilibili and Xiaohongshu so I can go straight to search. If I turn on “Focus on this tab,” switching tabs brings me right back until I click “End focus.”',
-  install: 'Download the ZIP from GitHub, unzip it and follow the steps in the README. The demo shows how I use it during finals.',
+  install: 'Download the ZIP from GitHub, unzip it and follow the steps in the README.',
   contribute: 'I’d love help hiding recommendations on more sites. You can find the code on GitHub or email me.',
-  interviews: 'I’d start with WhynotTV. I love how calm Tairan He is, and you can hear his technical background in his follow-ups. He’ll catch a detail and connect it to something his guest said earlier.',
+  interviews: 'I’d start with WhynotTV. I love how Tairan He picks up a small detail and connects it to something his guest said earlier. His technical background comes through in the questions he asks.',
   episode: 'I’d start with episode 4 of WhynotTV. I was struck by how early Jiayi Weng thought about investing in his future. He was already working through high school math in middle school.'
 }
 
@@ -56,24 +56,25 @@ function findNote(text) {
   const profile = ['Xiaohongshu · @N1ng',document.querySelector('.socials a[href*="xhslink.cn"]').href]
   const chinese = /[\u3400-\u9fff]/.test(text)
   if (/coffee|grab a cup|make friends|alumn|xianlin|gulou|咖啡|约聊|交朋友|校友|仙林|鼓楼|约个?时间聊/i.test(text)) {
-    return {text:chinese ? '在校同学、校友和各行各业的朋友都欢迎！我在南大仙林校区，可以发邮件告诉我你是谁、什么时候有空、想聊什么。' : 'I’m on NJU’s Xianlin campus. Students, alumni and friends from every field are welcome. Tell me a little about yourself, when you’re free and what you’d like to chat about.', links:[['Chat','#coffee'],['Email me',email]], exact:true}
+    return {text:chinese ? '在校同学、校友和各行各业的朋友都欢迎！我在南大仙林校区，可以发邮件告诉我你是谁、什么时候有空、想聊什么。' : 'I’m on NJU’s Xianlin campus. I’d love to meet students, alumni, and people from all kinds of backgrounds. Tell me a little about yourself, when you’re free and what you’d like to chat about.', links:[['Chat','#coffee'],['Email me',email]], exact:true}
   }
   if (/^now\b|you (up to|working on|busy with|doing (now|lately|these days))|final exams?|(?:最近|现在).*(忙|做|干|准备)|近况|期末考试/i.test(text)) {
     return {text:chinese ? '正在冲刺期末！' : currentStatus, links:[['Now','#now']], exact:true}
   }
   if (/what (are you|is yining) (most |currently )?curious about|your interests|what.*(chat|talk) about|感兴趣|兴趣|好奇什么|对什么好奇|聊什么/i.test(text)) {
-    const interests = [...document.querySelectorAll('#interests li')].map(li => li.textContent).join('. ') + '.'
+    const interests = [...document.querySelectorAll('#interests li')].map(li => li.textContent).join(' · ')
     return {text:chinese ? '我想聊 AI 与产品、教育、出海与国际化，还有转码。' : interests, links:[['Chat','#coffee']], exact:true}
   }
   const query = text.toLowerCase()
   const ielts = document.querySelector('#writing .ielts a')
+  const essay = 'Here’s my essay on IELTS.'
   if (ielts && /ielts|雅思/i.test(text)) {
-    return {text:ielts.textContent, links:[['Read the essay',ielts.getAttribute('href')]], exact:true}
+    return {text:essay, links:[[ielts.textContent,ielts.getAttribute('href')]], exact:true}
   }
   const posts = xhsPosts.filter(post => !post.blog && (query.includes(post.title.toLowerCase()) || post.topics.some(topic => query.includes(topic))))
   if (posts.length) {
     const titles = posts.slice(0,2).map(post => '“' + post.title + '”').join(' and ')
-    return {text:'I have the title' + (posts.length > 1 ? 's' : '') + ' but no full text here. Look for ' + titles + ' on my Xiaohongshu profile.', links:[profile], exact:true}
+    return {text:'I only have an index here. Look for ' + titles + ' on my Xiaohongshu profile.', links:[profile], exact:true}
   }
   if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text) && !/qing dao|轻刀快马/i.test(text)) {
     return {text:stories.episode, links:[['WhynotTV #4','https://www.youtube.com/watch?v=I0DrcsDf3Os'], ['My pick','#whynottv']]}
@@ -102,7 +103,7 @@ function findNote(text) {
       return {text:reason, links}
     }
     const summary = matches.length === 2 && matches[0] === picks[1] && matches[1] === picks[2]
-      ? 'For conversations about being young, I’d pick Qing Dao Kuai Ma. For AI, I’d start with WhynotTV. I love how Tairan He keeps digging into one detail at a time.'
+      ? 'For conversations about being young, I’d pick Qing Dao Kuai Ma. For AI, I’d start with WhynotTV.'
       : 'I’ve picked a book and two podcasts. Ask me about any of them.'
     return {text:summary, links, exact:true}
   }
@@ -122,7 +123,8 @@ function findNote(text) {
   if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|公众号|文章|博客|帖子|笔记|写过|小红书.*(发|写)/i.test(text)) {
     if (!blog.length) return {text:chinese ? '博客暂时留白。' : 'There are no posts here right now.', links:[writing], exact:true}
     const links = [...document.querySelectorAll('#writing h2 a')].map(a => [a.textContent,a.getAttribute('href')])
-    return {text:'I write in Chinese, with a short English summary for each piece. Here’s a selection.', links:[writing,...links,profile], exact:true}
+    const intro = ielts && links.length === 1 ? essay : 'Here’s a selection of my writing.'
+    return {text:intro, links:[writing,...links,profile], exact:true}
   }
   if (/contact|e-?mail|reach you|social|xiaohongshu|wechat|douyin|say hello|微信|小红书|抖音|邮箱/i.test(text)) {
     const links = [...document.querySelectorAll('.socials a')].map(a => [a.firstChild.textContent.trim(), a.href])
@@ -144,6 +146,10 @@ function findNote(text) {
   if (thought) {
     const note = document.getElementById(thought[1])
     const links = [['Read the note','#' + note.id]]
+    if (note.id === 'going-first') {
+      if (ielts) links.push([ielts.textContent,ielts.getAttribute('href')])
+      return {text:note.querySelector('h2').textContent, links, exact:true}
+    }
     const source = note.querySelector('a[href]')
     if (source) links.push([source.title || 'Stanford speech',source.getAttribute('href')])
     const body = [...note.querySelectorAll('p, blockquote, li')].map(item => item.textContent).join(' · ')
@@ -158,7 +164,7 @@ function showNote(note) {
 
 async function ask(text) {
   const bubble = message(text, 'question')
-  addSources(bubble, [[/[\u3400-\u9fff]/.test(text) ? '把这条问题发邮件给艺凝' : 'Email Yining this question', email + '?subject=Ask%20my%20desk&body=' + encodeURIComponent(text)]])
+  addSources(bubble, [[/[\u3400-\u9fff]/.test(text) ? '把这个问题发邮件给艺凝' : 'Email this question to Yining', email + '?subject=Ask%20my%20desk&body=' + encodeURIComponent(text)]])
   const note = findNote(text)
   if (!live || note?.exact) return showNote(note)
   const answer = message('Thinking…', 'reply')

@@ -2,7 +2,7 @@
 const blog = [
   {
     "slug": "it-took-me-almost-a-year-to-take-ielts",
-    "title": "It took me almost a year to take IELTS",
+    "title": "The year I spent avoiding IELTS",
     "summary": "I scored 5 in listening and 5.5 in reading on my first IELTS mock test in January. By the time I sat the exam in December, the hardest part had been getting past my fear of not being good enough.",
     "category": "Essay"
   }

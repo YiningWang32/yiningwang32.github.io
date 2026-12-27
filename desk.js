@@ -189,7 +189,7 @@ invitation.onsubmit = event => {
   event.preventDefault()
   const {intro, when, topic} = invitation.elements
   const body = ['About me: ' + intro.value.trim(), 'Availability: ' + when.value.trim(), 'Topic: ' + topic.value.trim()]
-  location.href = email + '?subject=Coffee%20Chat&body=' + encodeURIComponent(body.join('\r\n\r\n'))
+  location.href = email + '?subject=Coffee%20chat&body=' + encodeURIComponent(body.join('\r\n\r\n'))
 }
 
 const journey = document.querySelector('#journey')
