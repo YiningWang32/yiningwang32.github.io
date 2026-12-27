@@ -92,7 +92,7 @@ function element(parent, tag, text = '', name = '') {
 }
 function suggest(container, id, chinese=false) {
   const text = chinese ? zhPrompts[id] : notes[id][0]
-  if (!text) return
+  if (!text || !facts[id]?.lines.length) return
   const button = element(container, 'button', '', id==='njuOpinion' ? 'travel' : sources[facts[id]?.source]?.[0] || 'star')
   if (container !== follow) element(button, 'i').setAttribute('aria-hidden','true')
   element(button, 'span', text)
@@ -254,6 +254,7 @@ function cancelAnswer() {
 }
 async function answer(text,id) {
   if (pending) return
+  if (id !== 'private' && id !== 'unknown' && !facts[id]?.lines.length) id = 'passage'
   start.hidden = true
   restart.hidden = false
   follow.hidden = true
@@ -285,7 +286,7 @@ async function answer(text,id) {
         result = {...data,source:'writing'}
       } else {
         if (Object.hasOwn(facts,data.id) && Object.hasOwn(notes,data.id)) id = data.id
-        else if (data.id==='unknown' && !archive.length) id = 'unknown'
+        else if (data.id==='unknown') id = 'unknown'
         result = localAnswer(text,id)
       }
       recent.push({question:text,answer:result.answer.slice(0,700)})
@@ -307,7 +308,7 @@ async function answer(text,id) {
   lastContext = source==='email' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
   follow.replaceChildren()
   follow.hidden = false
-  for (const key of notes[id].slice(1)) if (facts[key]) suggest(follow,key,chinese)
+  for (const key of notes[id].slice(1)) suggest(follow,key,chinese)
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
 function closeDesk() {
@@ -315,6 +316,7 @@ function closeDesk() {
   dialog.close()
 }
 for (const id of ['njuOpinion','why','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
+if (!start.querySelector('button')) start.querySelector('.prompt-title').hidden = true
 const dial = document.querySelector('.dial')
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
 dial.onclick = () => dialog.showModal()
@@ -332,7 +334,8 @@ restart.onclick = () => {
   start.hidden = false
   field.value = ''
   send.disabled = true
-  start.querySelector('button').focus({preventScroll:true})
+  const target = start.querySelector('button') || field
+  target.focus({preventScroll:true})
 }
 field.oninput = updateInput
 field.form.onsubmit = e => {

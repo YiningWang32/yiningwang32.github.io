@@ -15,7 +15,9 @@ function matchQuestion(text, previous) {
   }
   if (/what (do you study|are you studying|is your major|did you study)|what[’']s your major|what major|where.*(study|college)|who is yining|who are you|introduce yourself|about yourself|什么专业|专业是|读什么|学什么|哪个学校|哪所大学|哪个大学|哪里.*(读书|上学)|自我介绍|你是谁/i.test(text)) return 'study'
   if (campus && /适合我|适不适合|right for me/i.test(text)) return 'unknown'
-  if (campus && /怎么样|咋样|怎么评价|怎么看|如何|体验|感受|印象|感想|评价|值不值得|喜欢|觉得|认为|看法|校园生活|大学生活|think|feel|like|opinion|how (is|was)|life at/i.test(text)) return 'njuOpinion'
+  if (/你(?:平时)?[在是](?:哪个校区|仙林还是鼓楼|鼓楼还是仙林|仙林(?:校区)?吗)|(?:which|what) campus (?:are you|do you study)|are you (?:in|at) (?:xianlin or gulou|gulou or xianlin)/i.test(text)) return 'study'
+  const specificCampus = /仙林|鼓楼|校友|\b(?:xianlin|gulou|alumni|alumnus|alumnae?)\b/i.test(text)
+  if (campus && !specificCampus && /怎么样|咋样|怎么评价|怎么看|如何|体验|感受|印象|感想|评价|值不值得|喜欢|觉得|认为|看法|校园生活|大学生活|think|feel|like|opinion|how (is|was)|life at/i.test(text)) return 'njuOpinion'
   if (previous==='njuOpinion' && /比如|具体|还有呢|举个|多说|tell me more|example/i.test(text)) return 'njuCourses'
   const asksScore = /scor|band|result|grade|\bmarks?\b|what did .*get|how did .*do (on|in)|几分|多少分|考了?多少|分数|成绩|结果|考得怎么样/i.test(text)
   if (previous==='score' && /^(那|你的|what about )?(口语|阅读|写作|speaking|reading|writing)(呢|怎么样)?[？?]?$/i.test(text)) return 'private'
@@ -24,8 +26,10 @@ function matchQuestion(text, previous) {
   if (/travel|旅行|旅游/i.test(text)) return 'travel'
   if (/scroll|screen time|phone habit|刷手机|玩手机|屏幕时间/i.test(text)) return 'phone'
   if (/(wait|等).*(AI|GPT|答复|回复|回答)|(AI|GPT).*(wait|等|delay|分心|走神)/i.test(text)) return 'delay'
-  if (/talk about|chat about|interests?|curious about|聊什么|兴趣|感兴趣/i.test(text)) return 'topics'
-  if (/coffee|meet up|grab a cup|make friends|alumn|xianlin|gulou|约聊|咖啡|交朋友|校友|仙林|鼓楼/i.test(text)) return 'coffee'
+  if (/talk about|chat about|聊些?什么/i.test(text) || !specificCampus && /\binterests?\b|curious about|兴趣/i.test(text)) return 'topics'
+  if (/coffee chat|meet up|(?:can|could|shall) we meet\b|(?:meet|chat with) you\b|grab (?:a )?(?:cup|coffee)|(?:get|have) coffee with you/i.test(text)) return 'coffee'
+  if (/约聊|约你|约个?咖啡|能约|可以约|见个?面吗|聊一?聊吗|[找和跟]你聊|(?:一起|请你|和你|跟你)喝杯?咖啡/.test(text)) return 'coffee'
+  if (specificCampus) return 'passage'
   if (/contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)) return 'contribute'
   if (/github|install|download|安装|下载/i.test(text)) return 'install'
   if (/one\s?page|focus|project|extension|bilibili|built|build|demo|video|插件|项目|一页专注|演示|防分心|首页推荐|屏蔽推荐/i.test(text)) {
