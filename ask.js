@@ -170,6 +170,7 @@ async function answer(text,id) {
       message = chinese ? '暂时查不到原文，稍后再试吧。' : 'I can’t check my writing right now. Please try again later.'
       if (error.message==='burst') message = chinese ? '提问有点快，过一分钟再试。' : 'Please wait a minute before asking again.'
       if (error.message==='daily') message = chinese ? '今天的全站 AI 问答次数已用完，北京时间早上 8 点恢复。' : 'The site’s daily AI limit resets at 08:00 Beijing time.'
+      if (error.message==='ai-daily') message = chinese ? '今天的 AI 免费额度用完了，北京时间早上 8 点恢复。' : 'The free AI allowance resets at 08:00 Beijing time.'
     } finally {
       clearTimeout(timeout)
     }
