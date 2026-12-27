@@ -11,15 +11,15 @@
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
   <link rel="stylesheet" href="desk.css?v=10">
-  <link rel="stylesheet" href="ask.css?v=6">
+  <link rel="stylesheet" href="ask.css?v=7">
   <script src="type.js" defer></script>
   <script src="writing-index.js?v=7" defer></script>
   <script src="desk.js?v=9" defer></script>
   <script src="desk-evidence.js?v=4" defer></script>
   <script src="desk-passages.js" defer></script>
-  <script src="desk-intent.js?v=4" defer></script>
+  <script src="desk-intent.js?v=5" defer></script>
   <script src="desk-search.js" defer></script>
-  <script src="ask.js?v=8" defer></script>
+  <script src="ask.js?v=9" defer></script>
 </head>
 <body>
 <header>
@@ -234,8 +234,8 @@
         <h2 id="desk-title">Ask me anything</h2>
         <p>Answers from my writing</p>
         <details hidden>
-          <summary>AI replies based on my writing</summary>
-          <p id="ai-note">Common questions stay on this device. For others, Cloudflare’s AI sees your question and up to three previous questions and replies from this chat. Please leave out private details. AI can make mistakes.</p>
+          <summary>Chat with an AI version of me</summary>
+          <p id="ai-note">Common questions stay on this device. For other questions, Cloudflare’s AI receives your message, the relevant topic and up to three recent AI exchanges. Please leave out private details. AI suggestions can be wrong.</p>
         </details>
       </div>
       <button class="restart" hidden aria-label="Start over" title="Start over">↺</button>
@@ -243,8 +243,8 @@
     </div>
     <div class="pages">
       <div class="begin">
-        <p class="intro-line">I’m Yining, a student at NJU. Ask me in English or Chinese, or start with one of these.</p>
-        <div class="prompt-title">A few ideas
+        <p class="intro-line">What’s on your mind? Tell me where you’re stuck, even if you don’t have a question yet. English or 中文.</p>
+        <div class="prompt-title">Start anywhere
           <svg viewBox="0 0 40 38" aria-hidden="true"><path d="M8 13 12 4M15 20 31 9M20 28 32 26"/></svg>
         </div>
         <div class="suggestions"></div>
@@ -253,7 +253,7 @@
       <div class="follow"></div>
     </div>
     <form class="question-box">
-      <input autofocus aria-label="Your question" placeholder="Ask me a question…" autocomplete="off" maxlength="400" required>
+      <textarea autofocus rows="1" aria-label="Your question" placeholder="Tell me what’s going on…" autocomplete="off" maxlength="400" required></textarea>
       <button aria-label="Ask" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
     </form>
   </div>

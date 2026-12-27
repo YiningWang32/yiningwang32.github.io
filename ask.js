@@ -1,5 +1,5 @@
 const dialog = document.querySelector('#phonebook')
-const field = dialog.querySelector('.question-box input')
+const field = dialog.querySelector('.question-box textarea')
 const send = dialog.querySelector('.question-box button')
 const start = dialog.querySelector('.begin')
 const historyList = dialog.querySelector('.transcript')
@@ -68,6 +68,7 @@ const notes = {
   travel:['Why do you like to travel?', 'dots'],
   phone:['How do you feel about scrolling on your phone?', 'attention'],
   passage:[''],
+  advice:[''],
   unknown:['', 'njuOpinion','why']
 }
 const zhPrompts = {
@@ -90,10 +91,10 @@ function element(parent, tag, text = '', name = '') {
   parent.append(node)
   return node
 }
-function suggest(container, id, chinese=false) {
-  const text = chinese ? zhPrompts[id] : notes[id][0]
-  if (!text || !facts[id]?.lines.length) return
-  const button = element(container, 'button', '', id==='njuOpinion' ? 'travel' : sources[facts[id]?.source]?.[0] || 'star')
+function suggest(container, id, chinese=false, example, icon) {
+  const text = example || (chinese ? zhPrompts[id] : notes[id][0])
+  if (!text || (!example && !facts[id]?.lines.length)) return
+  const button = element(container, 'button', '', icon || sources[facts[id]?.source]?.[0] || 'star')
   if (container !== follow) element(button, 'i').setAttribute('aria-hidden','true')
   element(button, 'span', text)
   button.onclick = event => {
@@ -128,13 +129,13 @@ function localAnswer(text,id) {
 // Keep only consecutive cloud replies. Local questions stay in the browser.
 const recent = []
 let pending
-async function requestAnswer(question, signal) {
+async function requestAnswer(question, signal, topic) {
   const response = await fetch(endpoint, {
     method:'POST', headers:{'Content-Type':'application/json'}, redirect:'error',
     credentials:'omit', referrerPolicy:'no-referrer', signal,
-    body:JSON.stringify({question,history:recent})
+    body:JSON.stringify({question,history:recent,topic})
   })
-  if (!response.ok) throw Error('Unavailable')
+  if (!response.ok) throw Error(response.headers.get('X-Desk-Limit') || 'Unavailable')
   const data = await response.json()
   if (typeof data?.answer !== 'string' || !data.answer.trim() || data.answer.length > 700) throw Error('No answer')
   return data
@@ -164,7 +165,44 @@ function cite(parent,label,href,title) {
   if (href.startsWith('#')) link.onclick = closeDesk
   else { link.target = '_blank'; link.rel = 'noopener noreferrer' }
 }
+// Only paragraphs, bullet points and emphasis. Model text never becomes HTML.
+function replyBlocks(parent,text) {
+  let list
+  for (const line of text.trim().split(/\n+/)) {
+    const bullet = /^-\s+/.test(line)
+    if (!bullet) list = null
+    else if (!list) list = element(parent,'ul')
+    const block = list ? element(list,'li') : element(parent,'p')
+    const parts = line.replace(/^-\s+/,'').split(/\*\*([^*]+)\*\*/g)
+    parts.forEach((part,i)=>i%2 ? element(block,'strong',part) : block.append(part))
+  }
+}
+function replySources(turn,answer,citations,chinese) {
+  const grouped = new Map()
+  for (const {url,title,quote} of citations) {
+    const href = citationURL(url,title)
+    if (!href || !title || !quote) continue
+    if (!grouped.has(href)) grouped.set(href,{title,quotes:new Set()})
+    grouped.get(href).quotes.add(quote)
+  }
+  for (const [href,{title,quotes}] of grouped) {
+    const row = element(turn,'div','','references')
+    cite(row,title+(href.startsWith('#')?' →':' ↗'),href,title)
+    if ([...quotes].every(q=>answer.includes(q))) continue
+    const details = element(row,'details')
+    element(details,'summary',chinese ? '看原文' : 'Excerpt')
+    element(details,'blockquote',[...quotes].join('\n\n'))
+    details.ontoggle = () => { if (details.open) row.scrollIntoView({block:'nearest'}) }
+  }
+}
 function showReply(turn,response,answer,citations,source) {
+  if (source==='advice') {
+    response.replaceChildren()
+    element(response,'small',response.lang ? 'AI 建议' : 'AI suggestion','advice-label')
+    replyBlocks(response,answer)
+    if (Array.isArray(citations)) replySources(turn,answer,citations,response.lang)
+    return
+  }
   response.textContent = answer
   if (!Array.isArray(citations) || !citations.length) return
   // Keep the original text if the sentences don’t line up with the answer.
@@ -179,19 +217,9 @@ function showReply(turn,response,answer,citations,source) {
   }
   if (rest.trim()) return
   if (source==='writing' || source==='social') {
-    const grouped = new Map()
-    for (const {href,title,quote} of parts) {
-      if (!href) continue
-      if (!grouped.has(href)) grouped.set(href,{title,quotes:new Set()})
-      grouped.get(href).quotes.add(quote)
-    }
-    if (!grouped.size) return
-    const details = element(turn,'details','','references')
-    element(details,'summary',response.lang ? '查看原文 · '+grouped.size : 'Read the '+(grouped.size>1?'sources':'source'))
-    for (const [href,{title,quotes}] of grouped) {
-      cite(details,title+' ↗',href,title)
-      if (![...quotes].every(q=>answer.includes(q))) element(details,'blockquote',[...quotes].join('\n'))
-    }
+    response.replaceChildren()
+    replyBlocks(response,answer)
+    replySources(turn,answer,citations,response.lang)
     return
   }
   const primary = sources[source]?.[2]
@@ -241,6 +269,8 @@ function addSource(turn,ref,mail,number) {
 }
 function updateInput() {
   send.disabled = Boolean(pending) || !field.value.trim()
+  field.style.height = 'auto'
+  if (field.value) field.style.height = field.scrollHeight+'px'
 }
 function cancelAnswer() {
   if (!pending) return
@@ -254,7 +284,7 @@ function cancelAnswer() {
 }
 async function answer(text,id) {
   if (pending) return
-  if (id !== 'private' && id !== 'unknown' && !facts[id]?.lines.length) id = 'passage'
+  if (!['private','unknown','advice'].includes(id) && !facts[id]?.lines.length) id = 'passage'
   start.hidden = true
   restart.hidden = false
   follow.hidden = true
@@ -267,22 +297,29 @@ async function answer(text,id) {
   element(line,'p',text)
   const area = dialog.querySelector('.pages')
   const chinese = /\p{Script=Han}/u.test(text)
-  const response = element(turn,'p',chinese ? '正在翻我的文章…' : 'Looking through my writing…','reply')
+  const response = element(turn,'div',chinese ? '让我想想…' : 'Let me think…','reply')
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
   let result
-  if (id !== 'passage') recent.length = 0
-  if (endpoint && id === 'passage') {
+  const online = id==='passage' || id==='advice'
+  if (!online) recent.length = 0
+  if (endpoint && online) {
     const request = new AbortController()
     pending = request
     updateInput()
     const timeout = setTimeout(() => request.abort(), 20000)
     try {
-      const data = await requestAnswer(text,request.signal)
+      const topic = id==='advice' && facts[previous] && /^(那我|我也|如果是我|what about me|how about me)/i.test(text) ? previous : undefined
+      const data = await requestAnswer(text,request.signal,topic)
       if (pending !== request) return
-      if (data.id==='passage' && Array.isArray(data.citations) && data.citations.length &&
-          data.citations.every(c=>archive.some(p=>p.url===c.url && p.title===c.title && p.quote===c.quote)) &&
+      const verified = c => p => p.url===c.url && p.title===c.title && p.quote===c.quote
+      if (data.id==='advice' && id==='advice' && Array.isArray(data.citations)) {
+        const citations = data.citations.filter(c=>archive.some(verified(c)) || Object.values(facts).some(f=>f.lines.some(verified(c))))
+        result = {answer:data.answer,source:'advice',citations}
+      } else if (data.id==='passage' && Array.isArray(data.citations) && data.citations.length &&
+          data.citations.every(c=>archive.some(verified(c))) &&
           data.citations.map(c=>c.sentence).join(chinese?'':' ')===data.answer) {
+        id = 'passage'
         result = {...data,source:'writing'}
       } else {
         if (Object.hasOwn(facts,data.id) && Object.hasOwn(notes,data.id)) id = data.id
@@ -291,9 +328,13 @@ async function answer(text,id) {
       }
       recent.push({question:text,answer:result.answer.slice(0,700)})
       if (recent.length > 3) recent.shift()
-    } catch {
+    } catch (error) {
       if (pending !== request) return
-      element(turn,'p',chinese ? 'AI 暂时不可用，已切换到站内检索。' : 'AI is unavailable. Searching my posts instead.','hint')
+      let message = chinese ? 'AI 暂时不可用，请稍后再试。' : 'AI is unavailable right now. Try again later.'
+      if (error.message==='burst') message = chinese ? '提问有点快，过一分钟再试。' : 'Please wait a minute before asking again.'
+      if (error.message==='daily') message = chinese ? '今天的全站 AI 问答次数已用完，北京时间早上 8 点恢复。' : 'The site’s daily AI limit resets at 08:00 Beijing time.'
+      if (id==='advice') result = {answer:message,source:'email'}
+      else element(turn,'p',message,'hint')
     } finally {
       clearTimeout(timeout)
     }
@@ -303,7 +344,7 @@ async function answer(text,id) {
   const {answer:reply,source,citations} = result || localAnswer(text,id)
   if (source === 'email') id = 'unknown'
   const number = showReply(turn,response,reply,citations,source)
-  if (source!=='social') addSource(turn,source,mail,number)
+  if (source!=='social' && source!=='advice') addSource(turn,source,mail,number)
   previous = id
   lastContext = source==='email' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
   follow.replaceChildren()
@@ -315,7 +356,17 @@ function closeDesk() {
   cancelAnswer()
   dialog.close()
 }
-for (const id of ['njuOpinion','why','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
+const starters = dialog.querySelector('.suggestions')
+if (endpoint) {
+  for (const [icon,text] of [
+    ['book','I like one major. My parents want me to pick another.'],
+    ['computer','I have an idea for an app, but I can’t code yet.'],
+    ['coffee','I just had a great coffee chat. How do I follow up?'],
+    ['travel','I could study abroad, but I’d miss an internship.']
+  ]) suggest(starters,'advice',false,text,icon)
+} else {
+  for (const id of ['njuOpinion','why','book','coffee']) suggest(starters,id)
+}
 if (!start.querySelector('button')) start.querySelector('.prompt-title').hidden = true
 const dial = document.querySelector('.dial')
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
@@ -333,17 +384,23 @@ restart.onclick = () => {
   restart.hidden = true
   start.hidden = false
   field.value = ''
-  send.disabled = true
+  updateInput()
   const target = start.querySelector('button') || field
   target.focus({preventScroll:true})
 }
 field.oninput = updateInput
+field.onkeydown = event => {
+  if (event.key==='Enter' && !event.shiftKey && !event.isComposing && event.keyCode!==229) {
+    event.preventDefault()
+    if (!send.disabled) field.form.requestSubmit()
+  }
+}
 field.form.onsubmit = e => {
   e.preventDefault()
   const text = field.value.trim()
   if (!text || pending) return
   field.value = ''
-  send.disabled = true
+  updateInput()
   answer(text,matchQuestion(text,previous))
   field.focus({preventScroll:true})
 }

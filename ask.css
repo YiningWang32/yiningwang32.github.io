@@ -73,7 +73,7 @@ body:has(dialog[open]) .dial {visibility:hidden}
 .suggestions button:is(:hover,:focus-visible) i {transform:rotate(0) translateY(-2px)}
 .question-box {margin:12px 24px 22px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #91969f;padding:0 0 6px;transition:border-color .15s}
 .question-box:focus-within {border-color:var(--blue);box-shadow:0 1px var(--blue)}
-.question-box input {background:transparent;border:none;outline:none;font:400 1rem/1.4 var(--sans);min-width:0;flex:1;color:inherit}
+.question-box textarea {background:transparent;border:none;outline:none;font:400 1rem/1.4 var(--sans);min-width:0;flex:1;color:inherit;resize:none;max-height:5.6em;padding:0}
 #phonebook .question-box button {background:var(--blue);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:white}
 #phonebook .question-box button:enabled:hover {background:#0f3ece}
 #phonebook .question-box button:disabled {background:#b3c1eb;cursor:default}
@@ -85,14 +85,22 @@ body:has(dialog[open]) .dial {visibility:hidden}
 .outgoing a:hover {color:var(--blue)}
 .reply {margin:12px 3px 10px 0;white-space:pre-line;text-wrap:pretty}
 .reply:lang(zh-CN) {font-size:.95rem;line-height:1.8}
+.reply :is(p,ul)+:is(p,ul) {margin-top:.62em}
+.reply ul {margin:0;padding-left:1.25em}
+.reply li+li {margin-top:.35em}
+.reply li::marker {color:var(--blue)}
+.reply strong {color:#203f8b;font-weight:650}
+.advice-label {display:block;margin-bottom:4px;font:600 .78rem/1.5 var(--sans);color:#545e74}
 .reply .citation {vertical-align:super;line-height:0;padding-inline:2px;font-size:.78em;font-weight:650;text-decoration:none}
 .turn>.citation {display:block;font-size:.83rem;padding-block:3px;color:#475987;text-decoration:none;text-wrap:pretty}
 .turn .citation:hover {text-decoration:underline}
 .turn>.citation+.source {margin-top:9px}
-.references {margin:8px 0;font-size:.82rem;color:#545e74}
-.references summary {cursor:pointer;width:fit-content}
-.references a {display:block;color:var(--blue);padding:5px 0;text-decoration:none}
-.references blockquote {margin:2px 0 10px;padding-left:10px;border-left:2px solid #cdd7f0;white-space:pre-line}
+.references {position:relative;font-size:.82rem;color:#545e74}
+.references a {display:block;width:fit-content;padding:5px 0;text-decoration-color:#a4b8f2;text-wrap:balance}
+.references:has(details) a {max-width:calc(100% - 5.25em)}
+.references summary {position:absolute;right:0;top:0;cursor:pointer;padding:5px 0}
+.references summary:hover {color:var(--blue)}
+.references blockquote {margin:5px 0 10px;padding-left:10px;border-left:2px solid #cdd7f0;white-space:pre-line;line-height:1.65}
 .source {display:flex;width:fit-content;gap:10px;align-items:center;text-decoration:none;font-weight:600;font-size:.92rem}
 .source:hover {text-decoration:underline}
 .source i {width:30px}
