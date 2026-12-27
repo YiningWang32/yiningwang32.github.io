@@ -26,6 +26,9 @@ a:is(:hover,:focus-visible) {color:var(--blue);text-decoration:underline}
 .reader [lang]>:first-child {margin-top:0}
 .reader pre {background:#f1f0e9;padding:1rem;overflow-x:auto;border-radius:6px}
 .reader img {max-width:100%;height:auto}
+.reader figure {margin:1.6em auto}
+.reader figure img {display:block;margin:auto}
+.reader figure+figure {margin-top:-.8em}
 .reader [lang] a {text-decoration:underline;text-decoration-color:#aaa}
 .reader details {margin:1.6rem 0}
 .reader summary {cursor:pointer;font-weight:600}

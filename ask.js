@@ -24,15 +24,18 @@ const sources = {
 }
 // Prompts and suggested follow-ups only. The page and Worker share the same evidence.
 const facts = typeof deskFacts === 'undefined' ? {} : deskFacts
+const archive = typeof deskPassages === 'undefined' ? [] : deskPassages
 const articleLinks = new Map([...document.querySelectorAll('#writing h3 a')].map(a => [a.textContent,a.href]))
-const socialArticle = facts.social?.lines.at(-1)
-if (socialArticle) sources.social = ['book',socialArticle.title,citationURL(socialArticle.url,socialArticle.title)]
 const notes = {
   why:['Why did you build OnePage Focus?', 'how','delay'],
   how:['How does it work?', 'why','install'],
   project:['What are you building?', 'why','how'],
-  study:['What do you study at NJU?', 'social','coffee'],
-  social:['What was it like studying social sciences at NJU?', 'study','topics'],
+  study:['What do you study at NJU?', 'njuOpinion','social'],
+  njuOpinion:['What’s it like to study at NJU?', 'njuLunch','njuCourses','njuFood'],
+  njuLunch:['Did you give a book talk too?', 'njuCourses','njuFood'],
+  njuCourses:['Which classes stood out to you?', 'social','njuFood'],
+  njuFood:['What’s your favorite dining hall dish?', 'njuLunch','njuCourses'],
+  social:['What was your first year in social sciences like?', 'njuCourses','study'],
   ielts:['', 'turn','score'],
   turn:['How did you start preparing?', 'score','note','listening'],
   note:['What does “Start before you’re ready” mean to you?', 'turn','score'],
@@ -60,58 +63,22 @@ const notes = {
   enfp:['What’s your personality type?', 'curiosity'],
   travel:['Why do you like to travel?', 'dots'],
   phone:['How do you feel about scrolling on your phone?', 'attention'],
-  unknown:['', 'project','study']
+  passage:[''],
+  unknown:['', 'njuOpinion','why']
 }
-let previous
-function matchQuestion(text) {
-  if (/\bc?gpa\b|grade point average|绩点|phone number|salary|手机号|工资/i.test(text)) return 'unknown'
-  if (/社会科学(?:[实试]验班|大类|专业|分流)|社科(?:[实试]验班|大类|分流)|南大社科|南京大学社科|social sciences?\b/i.test(text)) {
-    return /分数|录取|名额|政策|排名|招生|分流规则|cutoff|admission|quota/i.test(text) ? 'unknown' : 'social'
-  }
-  const asksScore = /scor|band|result|grade|\bmarks?\b|what did .*get|how did .*do (on|in)|几分|多少分|考了?多少|分数|成绩|结果|考得怎么样/i.test(text)
-  if (asksScore && /speaking|reading|writing|口语|阅读|写作|作文/i.test(text)) return 'unknown'
-  if (/enfp|mbti|personality type|性格类型/i.test(text)) return 'enfp'
-  if (/travel|旅行|旅游/i.test(text)) return 'travel'
-  if (/scroll|screen time|phone habit|刷手机|玩手机|屏幕时间/i.test(text)) return 'phone'
-  if (/(wait|等).*(AI|GPT|答复|回复|回答)|(AI|GPT).*(wait|等|delay|分心|走神)/i.test(text)) return 'delay'
-  if (/talk about|chat about|interests?|curious about|聊什么|兴趣|感兴趣/i.test(text)) return 'topics'
-  if (/coffee|meet up|grab a cup|make friends|alumn|xianlin|gulou|约聊|咖啡|交朋友|校友|仙林|鼓楼/i.test(text)) return 'coffee'
-  if (/contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)) return 'contribute'
-  if (/github|install|download|安装|下载/i.test(text)) return 'install'
-  if (/one\s?page|focus|project|extension|bilibili|built|build|demo|video|插件|项目|一页专注|演示|防分心|首页推荐|屏蔽推荐/i.test(text)) {
-    if (/why|inspir|motivat|为什么|为啥|初衷/i.test(text)) return 'why'
-    if (/how.*work|demo|video|怎么用|演示/i.test(text)) return 'how'
-    return 'project'
-  }
-  if (/hometown|journey|zhangjiagang|jiangsu|where.*from|家乡|江苏|张家港|哪里人/i.test(text)) return 'journey'
-  if (/where.*study|what.*study|what.*major|who is yining|who are you|university|college|nanjing|\bnju\b|introduce yourself|about yourself|专业|读什么|学校|大学|哪里.*(读书|上学)|南京|自我介绍|你是谁/i.test(text)) return 'study'
-  if (/ielts|雅思|how did the exam go|口语|听力|作文|精听/i.test(text) || ['ielts','turn','score','note','writing','speaking','listening','writingPrep'].includes(previous)) {
-    if (asksScore || /how.*exam go|how did.*do/i.test(text)) return 'score'
-    if (/speaking|口语|英语角/i.test(text)) return 'speaking'
-    if (/listening|听力|精听/i.test(text)) return 'listening'
-    if (/writing|作文|写作/i.test(text)) return 'writingPrep'
-    if (/when.*(take|sit|exam|test)|exam date|哪天|几月|什么时候|啥时候/i.test(text)) return 'score'
-    if (/chang|got you started|next|then|encourag|后来|之后/i.test(text)) return 'turn'
-    if (/ielts|雅思|^why\b|^为什么[？?]?$/i.test(text)) return 'ielts'
-  }
-  if (/^now\b|you (up to|working on|busy with|doing (now|lately|these days))|final exams?|(?:最近|现在).*(忙|做|干|准备)|近况|期末考试/i.test(text)) return 'now'
-  if (/steve jobs|quote|dots|乔布斯|名言/i.test(text)) return 'dots'
-  if (/curiosity|judg(e)?ment|hands dirty|matters most|skills|好奇心|判断力|实践能力|什么最重要/i.test(text)) return 'curiosity'
-  if (/going first|ready|prepared|start|principle|^thoughts$|准备好|先开始|迈出第一步/i.test(text)) return 'note'
-  if (/\bbooks?\b|self as method|xiang biao|wu qi|reading|书籍|哪本书|把自己作为方法|推荐.*书|项飙/i.test(text)) return 'book'
-  if (/qing dao|qingdao|轻刀快马/i.test(text)) return 'youth'
-  if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text)) return 'episode'
-  if (/whynot|why not\s?tv|tairan|何泰然/i.test(text)) return 'interviews'
-  if (/podcast|播客|picks/i.test(text)) return 'podcast'
-  if (/attention|distract|best thing about AI|注意力/i.test(text)) return 'attention'
-  if (['project','why','how','install'].includes(previous)) {
-    if (/^why\b|inspir|为什么/i.test(text)) return 'why'
-    if (/how.*work|怎么用|哪些网站/i.test(text)) return 'how'
-  }
-  if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|文章|博客|帖子|笔记|写过/i.test(text)) return 'writing'
-  if (/contact|e-?mail|reach you|socials|say hello|微信号|小红书账号|抖音号|邮箱|怎么联系|^(xiaohongshu|wechat|douyin|微信|小红书|抖音|公众号)[？?]?$/i.test(text)) return 'contact'
-  return 'unknown'
+const zhPrompts = {
+  njuOpinion:'你觉得南大怎么样？',njuLunch:'你自己也在午餐会上讲过书吗？',
+  njuCourses:'选课有什么惊喜和遗憾？',njuFood:'南大食堂你最爱吃什么？',
+  social:'在南大读社科是什么体验？',study:'你在南大学什么？',
+  why:'为什么会做「一页专注」？',how:'这个插件怎么用？',install:'怎么安装？',
+  delay:'等 AI 回复的时候，你会分心吗？',coffee:'可以约你喝咖啡吗？',topics:'我们可以聊些什么？',
+  book:'哪本书你会反复读？',attention:'你最喜欢 AI 的哪一点？',phone:'你怎么看待自己刷手机这件事？',
+  score:'后来雅思考得怎么样？',turn:'你是怎么开始备考的？',speaking:'你是怎么练口语的？',
+  listening:'听力怎么练？',writingPrep:'写作呢？',note:'为什么说要先开始？',
+  enfp:'你的 MBTI 是什么？',curiosity:'AI 时代，你觉得什么最重要？',travel:'为什么喜欢旅行？',
+  dots:'你喜欢哪句话？',project:'你最近做了什么？',podcast:'有没有推荐的播客？'
 }
+let previous, lastContext = ''
 function element(parent, tag, text = '', name = '') {
   const node = document.createElement(tag)
   node.className = name
@@ -119,9 +86,10 @@ function element(parent, tag, text = '', name = '') {
   parent.append(node)
   return node
 }
-function suggest(container, id) {
-  const [text] = notes[id]
-  const button = element(container, 'button', '', sources[facts[id]?.source]?.[0] || 'star')
+function suggest(container, id, chinese=false) {
+  const text = chinese ? zhPrompts[id] : notes[id][0]
+  if (!text) return
+  const button = element(container, 'button', '', id==='njuOpinion' ? 'travel' : sources[facts[id]?.source]?.[0] || 'star')
   if (container !== follow) element(button, 'i').setAttribute('aria-hidden','true')
   element(button, 'span', text)
   button.onclick = event => {
@@ -136,6 +104,13 @@ function suggest(container, id) {
 function localAnswer(text,id) {
   const chinese = /\p{Script=Han}/u.test(text)
   const fact = facts[id]
+  if (id==='passage' && archive.length) {
+    const [hit] = searchWriting(archive,text,lastContext)
+    if (hit?.score>=1) {
+      const answer = (chinese ? '我在《'+hit.title+'》里写过：\n' : 'Here’s a passage from my post “'+hit.title+'”:\n') + hit.quote
+      return {answer,source:'writing',citations:[{...hit,sentence:answer}]}
+    }
+  }
   if (!fact?.lines.length) return {
     answer:chinese ? '我没找到能回答这个问题的原文。可以直接发邮件问我。' : 'I couldn’t find a passage that answers this. You can email me directly.',
     source:'email'
@@ -171,7 +146,7 @@ function citationURL(raw,title) {
   const {origin,pathname,search,hash} = url
   if (origin === site) {
     if ((pathname === '/' || pathname === '/index.html') && !search && hash) return hash
-    if (pathname.startsWith('/blog/') && !search && !hash && essay?.pathname?.replace(/index\.html$/,'').endsWith(pathname)) return essay.href
+    if (pathname.startsWith('/blog/') && !search && !hash && articleLinks.has(title)) return articleLinks.get(title)
     if (pathname.startsWith('/blog/') || raw.startsWith('https://')) return url.href
   }
   if (origin === 'https://mp.weixin.qq.com' && (/^\/s\/[^/]/.test(pathname) || (pathname === '/s' && search))) return articleLinks.get(title) || url.href
@@ -199,6 +174,22 @@ function showReply(turn,response,answer,citations,source) {
     rest = rest.slice(end)
   }
   if (rest.trim()) return
+  if (source==='writing' || source==='social') {
+    const grouped = new Map()
+    for (const {href,title,quote} of parts) {
+      if (!href) continue
+      if (!grouped.has(href)) grouped.set(href,{title,quotes:new Set()})
+      grouped.get(href).quotes.add(quote)
+    }
+    if (!grouped.size) return
+    const details = element(turn,'details','','references')
+    element(details,'summary',response.lang ? '查看原文 · '+grouped.size : 'Read the '+(grouped.size>1?'sources':'source'))
+    for (const [href,{title,quotes}] of grouped) {
+      cite(details,title+' ↗',href,title)
+      if (![...quotes].every(q=>answer.includes(q))) element(details,'blockquote',[...quotes].join('\n'))
+    }
+    return
+  }
   const primary = sources[source]?.[2]
   if (primary && parts.every(part => part.href === primary)) return
   response.textContent = ''
@@ -225,7 +216,7 @@ function addSource(turn,ref,mail,number) {
   const [icon,label,href] = sources[ref]
   if (ref === 'email') {
     link.href = mail.href
-    link.textContent = label+' ↗'
+    link.textContent = (turn.querySelector('.reply').lang ? '发邮件问我' : label)+' ↗'
     return
   }
   link.href = href
@@ -270,11 +261,12 @@ async function answer(text,id) {
   mail.href = email + '?subject=Ask%20me%20anything&body=' + encodeURIComponent(text)
   element(line,'p',text)
   const area = dialog.querySelector('.pages')
-  const response = element(turn,'p','Looking through my writing…','reply')
-  if (/\p{Script=Han}/u.test(text)) response.lang = 'zh-CN'
+  const chinese = /\p{Script=Han}/u.test(text)
+  const response = element(turn,'p',chinese ? '正在翻我的文章…' : 'Looking through my writing…','reply')
+  if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
   let result
-  if (endpoint && cloud.checked && id !== 'social') {
+  if (endpoint && cloud.checked && id !== 'private') {
     const request = new AbortController()
     pending = request
     updateInput()
@@ -282,14 +274,23 @@ async function answer(text,id) {
     try {
       const data = await requestAnswer(text,request.signal)
       if (pending !== request) return
-      // Older Workers returned third-person prose. Use only a known card ID.
-      if (typeof data.id === 'string' && Object.hasOwn(notes,data.id)) id = data.id
-      result = localAnswer(text,id)
+      if (data.id==='passage' && Array.isArray(data.citations) && data.citations.length &&
+          data.citations.every(c=>archive.some(p=>p.url===c.url && p.title===c.title && p.quote===c.quote)) &&
+          data.citations.map(c=>c.sentence).join(chinese?'':' ')===data.answer) {
+        result = {...data,source:'writing'}
+        id = 'passage'
+      } else {
+        if (id==='passage') {
+          if (Object.hasOwn(facts,data.id) && Object.hasOwn(notes,data.id)) id = data.id
+          else if (data.id==='unknown' && !archive.length) id = 'unknown'
+        }
+        result = localAnswer(text,id)
+      }
       recent.push({question:text,answer:result.answer.slice(0,700)})
       if (recent.length > 3) recent.shift()
     } catch {
       if (pending !== request) return
-      element(turn,'p','AI is unavailable. I’ll use the notes on this page.','hint')
+      element(turn,'p',chinese ? 'AI 暂时不可用，已切换到站内检索。' : 'AI is unavailable. Searching my posts instead.','hint')
     } finally {
       clearTimeout(timeout)
     }
@@ -299,12 +300,12 @@ async function answer(text,id) {
   const {answer:reply,source,citations} = result || localAnswer(text,id)
   if (source === 'email') id = 'unknown'
   const number = showReply(turn,response,reply,citations,source)
-  addSource(turn,source,mail,number)
+  if (source!=='social') addSource(turn,source,mail,number)
   previous = id
+  lastContext = source==='email' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
   follow.replaceChildren()
   follow.hidden = false
-  for (const key of notes[id].slice(1)) if (facts[key]) suggest(follow,key)
-  if (historyList.childElementCount > 3) historyList.firstElementChild.remove()
+  for (const key of notes[id].slice(1)) if (facts[key]) suggest(follow,key,chinese)
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
 function closeDesk() {
@@ -317,7 +318,7 @@ cloud.onchange = () => {
   cancelAnswer()
   recent.length = 0
 }
-for (const id of ['why','study','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
+for (const id of ['njuOpinion','why','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
 const dial = document.querySelector('.dial')
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
 dial.onclick = () => dialog.showModal()
@@ -330,6 +331,7 @@ restart.onclick = () => {
   historyList.replaceChildren()
   follow.replaceChildren()
   previous = undefined
+  lastContext = ''
   restart.hidden = true
   start.hidden = false
   field.value = ''
@@ -343,7 +345,7 @@ field.form.onsubmit = e => {
   if (!text || pending) return
   field.value = ''
   send.disabled = true
-  answer(text,matchQuestion(text))
+  answer(text,matchQuestion(text,previous))
   field.focus({preventScroll:true})
 }
 function openFromLink() {

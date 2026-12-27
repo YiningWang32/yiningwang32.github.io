@@ -481,5 +481,89 @@ const deskFacts = {
         "quote": "也许，一次次选择之后的复盘，学会判断，并为之承担责任，本就有价值。"
       }
     ]
+  },
+  "njuOpinion": {
+    "source": "writing",
+    "lines": [
+      {
+        "en": "One thing I love about NJU is the lunchtime talks.",
+        "zh": "我很喜欢南大的午餐会，还在周记里写过一句“赞美午餐会！”",
+        "title": "02 “不要忘了写周记！”",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-24d65295705e41faf649/",
+        "quote": "12月23日，参加了优秀少数民族学子成长分享午餐会，两位学长分享了他们的成长经历，希望我也能早日找到自己要走的路吧。（赞美午餐会！）"
+      },
+      {
+        "en": "At one of them, a student used a film to introduce Baudrillard, and I came away wanting to read Simulacra and Simulation.",
+        "zh": "有回听同学从一部电影聊到鲍德里亚，讲得我都想去读《拟像与拟真》了。",
+        "title": "01生活碎片",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-264c4a571cb71c428c44/",
+        "quote": "哲学午餐会，同学讲了《拟像与拟真》和《超客体》这两本书。 第一位同学讲书的结构很值得我学习，从电影引入——目录——作者简介——核心概念——举例——鲍德里亚思想的后续发展。这让我很想去看《拟像与拟真》这本书"
+      },
+      {
+        "en": "By the end of my first semester, though, I’d barely had time to read for fun, and I was starting to wonder what to give up.",
+        "zh": "不过大一上快结束时，我连静下来读闲书的时间都没了，也开始想，自己是不是该学会取舍了。",
+        "title": "02 “不要忘了写周记！”",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-24d65295705e41faf649/",
+        "quote": "我确实感觉我最近的生活是纷乱的，还一直不敢做选择。我没有静下心来读书，没时间进行自由阅读，这值得反思。我是不是需要学会取舍呢？"
+      }
+    ]
+  },
+  "njuLunch": {
+    "source": "writing",
+    "lines": [
+      {
+        "en": "I worked up the courage to sign up for a book talk at NJU, but when it was my turn to speak, I still needed my notes.",
+        "zh": "我鼓起勇气报了南大出版社和新生学院办的读书午餐会，轮到自己讲书时，还是没能脱稿。",
+        "title": "06 我在南大社科的一年：判断力如何生长",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-aee18b6ddef9a676301b/",
+        "quote": "南大出版社和新生学院联合举办的读书午餐会。在判断了自己的时间、兴趣之后，我勇敢地报名了，收获也很大。不过自己讲书还是没能脱稿。"
+      },
+      {
+        "en": "I kept wondering how much practice it takes to speak that smoothly without a script.",
+        "zh": "当时我就在想，到底要练多少遍，才能不看稿子也讲得很流畅呢？",
+        "title": "06 我在南大社科的一年：判断力如何生长",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-aee18b6ddef9a676301b/",
+        "quote": "什么时候我才能成为不依赖稿子就能说话很流畅的人呢…一种是通过大量的背诵、练习达成，另一种是完全即兴吗？"
+      }
+    ]
+  },
+  "njuCourses": {
+    "source": "writing",
+    "lines": [
+      {
+        "en": "I’m so glad I got into a theater class where we had a talk on Kunqu opera and got to review a play for our final.",
+        "zh": "我很庆幸选到了《戏剧人文》，课上有昆曲讲座，期末考核居然是去看戏、写剧评。",
+        "title": "06 我在南大社科的一年：判断力如何生长",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-aee18b6ddef9a676301b/",
+        "quote": "很庆幸的是美育选到了戏剧人文，学期中间还有昆曲讲座，“从最传统到最青春”，最后的考核也很有创意，是观看戏剧然后写剧评。"
+      },
+      {
+        "en": "I do wish I’d taken sociology, though.",
+        "zh": "有点遗憾的是，我原本很想学社会学，最后却没选。",
+        "title": "06 我在南大社科的一年：判断力如何生长",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-aee18b6ddef9a676301b/",
+        "quote": "我就留着没有变了，也没选我原本想学的社会学，可能这算一个遗憾。"
+      }
+    ]
+  },
+  "njuFood": {
+    "source": "writing",
+    "lines": [
+      {
+        "en": "My favorite thing at the NJU dining hall is the coconut chicken. I was so happy when I found out I could buy just the coconut, too!",
+        "zh": "椰子鸡！这是我在南大食堂最爱的单品。后来我问了一下，竟然还可以单独买椰子，好耶！",
+        "title": "05 当我的生活少了很多值得记周记的时刻",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-4338734e1e2a8ade3a83/",
+        "quote": "南大食堂我最爱的单品是椰子鸡。 昨天问了一下竟然可以单独买椰子！好耶！"
+      }
+    ]
   }
 }
