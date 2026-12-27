@@ -6,7 +6,11 @@ const historyList = dialog.querySelector('.transcript')
 const follow = dialog.querySelector('.follow')
 const restart = dialog.querySelector('.restart')
 const endpoint = location.protocol === 'file:' ? '' : document.querySelector('meta[name="desk-api"]').content.trim()
-const cloud = dialog.querySelector('#use-ai')
+if (endpoint) {
+  dialog.querySelector('.mast>div>p').hidden = true
+  dialog.querySelector('.mast details').hidden = false
+  field.setAttribute('aria-describedby','ai-note')
+}
 const essay = document.querySelector('#writing .ielts a')
 const sources = {
   essay:['cassette',essay?.textContent || 'Writing',essay?.href || '#writing'],
@@ -121,7 +125,7 @@ function localAnswer(text,id) {
   return {answer:citations.map(line => line.sentence).join(chinese ? '' : ' '),source:fact.source,citations}
 }
 
-// Only successful AI exchanges from the current opt-in can be shared again.
+// Keep only consecutive cloud replies. Local questions stay in the browser.
 const recent = []
 let pending
 async function requestAnswer(question, signal) {
@@ -266,7 +270,8 @@ async function answer(text,id) {
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
   let result
-  if (endpoint && cloud.checked && id !== 'private') {
+  if (id !== 'passage') recent.length = 0
+  if (endpoint && id === 'passage') {
     const request = new AbortController()
     pending = request
     updateInput()
@@ -278,12 +283,9 @@ async function answer(text,id) {
           data.citations.every(c=>archive.some(p=>p.url===c.url && p.title===c.title && p.quote===c.quote)) &&
           data.citations.map(c=>c.sentence).join(chinese?'':' ')===data.answer) {
         result = {...data,source:'writing'}
-        id = 'passage'
       } else {
-        if (id==='passage') {
-          if (Object.hasOwn(facts,data.id) && Object.hasOwn(notes,data.id)) id = data.id
-          else if (data.id==='unknown' && !archive.length) id = 'unknown'
-        }
+        if (Object.hasOwn(facts,data.id) && Object.hasOwn(notes,data.id)) id = data.id
+        else if (data.id==='unknown' && !archive.length) id = 'unknown'
         result = localAnswer(text,id)
       }
       recent.push({question:text,answer:result.answer.slice(0,700)})
@@ -311,12 +313,6 @@ async function answer(text,id) {
 function closeDesk() {
   cancelAnswer()
   dialog.close()
-}
-cloud.checked = false
-dialog.querySelector('.ai-choice').hidden = !endpoint
-cloud.onchange = () => {
-  cancelAnswer()
-  recent.length = 0
 }
 for (const id of ['njuOpinion','why','book','coffee']) suggest(dialog.querySelector('.suggestions'),id)
 const dial = document.querySelector('.dial')

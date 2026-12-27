@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
   <link rel="stylesheet" href="desk.css?v=10">
-  <link rel="stylesheet" href="ask.css?v=5">
+  <link rel="stylesheet" href="ask.css?v=6">
   <script src="type.js" defer></script>
   <script src="writing-index.js?v=7" defer></script>
   <script src="desk.js?v=9" defer></script>
@@ -19,7 +19,7 @@
   <script src="desk-passages.js" defer></script>
   <script src="desk-intent.js?v=2" defer></script>
   <script src="desk-search.js" defer></script>
-  <script src="ask.js?v=6" defer></script>
+  <script src="ask.js?v=7" defer></script>
 </head>
 <body>
 <header>
@@ -232,7 +232,11 @@
       <i aria-hidden="true"></i>
       <div>
         <h2 id="desk-title">Ask me anything</h2>
-        <p>Automated replies from my writing</p>
+        <p>Answers from my writing</p>
+        <details hidden>
+          <summary>AI replies based on my writing</summary>
+          <p id="ai-note">Common questions stay on this device. For others, Cloudflare’s AI sees your question and up to three previous questions and replies from this chat. Please leave out private details. AI can make mistakes.</p>
+        </details>
       </div>
       <button class="restart" hidden aria-label="Start over" title="Start over">↺</button>
       <button class="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -247,13 +251,6 @@
       </div>
       <div class="transcript" role="log" aria-label="Conversation"></div>
       <div class="follow"></div>
-    </div>
-    <div class="ai-choice" hidden>
-      <label><input id="use-ai" type="checkbox" autocomplete="off" aria-describedby="ai-note">Use AI</label>
-      <details>
-        <summary>What’s shared?</summary>
-        <p id="ai-note">AI can put together an answer from my posts, but it can make mistakes. Cloudflare receives your question and up to three previous AI replies and questions.</p>
-      </details>
     </div>
     <form class="question-box">
       <input autofocus aria-label="Your question" placeholder="Ask me a question…" autocomplete="off" maxlength="400" required>
