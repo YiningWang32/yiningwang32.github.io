@@ -16,32 +16,21 @@ function aboutYining(text,previous) {
   return Boolean(previous && previous!=='advice' && /^(?:那|后来|还有|更具体)?(?:课程|口语|阅读|写作|听力|分数|总分|成绩|结果|什么时候出发|预算多少|下一站|有计划吗|为什么|还有|然后|比如|讲过书吗|怎么用|怎么安装|why|what about (?:speaking|writing|reading|listening)|tell me more)(?:呢|怎么样)?[？?。！!]*$/i.test(text))
 }
 
-// These are the little red phone's lines, not claims about Yining.
-const phoneReplies = {
-  missing:{zh:'诶，怎么突然想起我啦？',en:'Oh hey, what made you think of me?'},
-  affection:{zh:'哎呀，这句得说给艺凝本人听啦。',en:'Aw, that one’s for Yining herself.'},
-  relationship:{zh:'哈哈，这题得艺凝本人来接电话。',en:'Ha, Yining will have to take this call herself.'},
-  teasing:{zh:'小红电话可不替她猜。',en:'I’ll leave that one to her.'}
-}
-
-function phoneIntent(text,previous) {
+function personalChat(text,previous) {
   const line = text.normalize('NFKC').toLowerCase().trim()
     .replace(/[\s\p{P}\p{Extended_Pictographic}\uFE0F]+$/gu,'').replace(/[啊呀呢吗嘛啦哦哇吧哈]+$/,'')
-  if (/^(?:艺凝[，, ]*)?(?:我)?(?:突然|有点|真的|好|很|特别|超)*想(?:念)?你了?$|^(?:i |i've |i’ve )?(?:really |so )?(?:miss|missed|been missing) you(?: so much| a lot)?$/.test(line)) return 'missing'
-  if (/^(?:我)?(?:好|很|真的|超)?(?:喜欢|爱)你了?$|^(?:i )?(?:really )?(?:love|like) you$/.test(line)) return 'affection'
-  if (/^(?:那|所以|想问一下|请问|好奇一下)?(?:艺凝|你|她)?(?:现在|最近|到底|也|已经)*(?:有(?:没有)?(?:喜欢|暗恋|心动|在意)的(?:人|男生|女生)|有(?:没有)?(?:对象|[男女]朋友|伴侣|crush)|(?:是|还是)?单身|(?:在)?谈恋爱|喜欢谁|喜欢的人是(?:谁|我)|(?:会不会|会|也)?(?:喜欢|爱|想|想念)我|想不想我|喜不喜欢我)(?:了|没|是谁)?$/.test(line)) return 'relationship'
-  if (/^(?:are you (?:single|dating(?: anyone| someone)?|seeing (?:anyone|someone)|in a relationship)|do you (?:have (?:a (?:crush(?: on (?:someone|anyone|me))?|partner|boyfriend|girlfriend)|someone you like)|(?:like|love|miss) (?:me|someone|anyone)(?: too)?)|who do you (?:like|have a crush on))$/.test(line)) return 'relationship'
-  if (Object.hasOwn(phoneReplies,previous) && /^(?:那你|你|是不是我|是我|是谁|谁|真的|is it me|what about you|who)$/.test(line)) return 'teasing'
+  if (/^(?:艺凝[，, ]*)?(?:我)?(?:突然|有点|真的|好|很|特别|超)*想(?:念)?你了?$|^(?:i |i've |i’ve )?(?:really |so )?(?:miss|missed|been missing) you(?: so much| a lot)?$/.test(line)) return true
+  if (/^(?:我)?(?:好|很|真的|超)?(?:喜欢|爱)你了?$|^(?:i )?(?:really )?(?:love|like) you$/.test(line)) return true
+  if (/^(?:那|所以|想问一下|请问|好奇一下)?(?:艺凝|你|她)?(?:现在|最近|到底|也|已经)*(?:有(?:没有)?(?:喜欢|暗恋|心动|在意)的(?:人|男生|女生)|有(?:没有)?(?:对象|[男女]朋友|伴侣|crush)|(?:是|还是)?单身|(?:在)?谈恋爱|喜欢谁|喜欢的人是(?:谁|我)|(?:会不会|会|也)?(?:喜欢|爱|想|想念)我|想不想我|喜不喜欢我)(?:了|没|是谁)?$/.test(line)) return true
+  if (/^(?:are you (?:single|dating(?: anyone| someone)?|seeing (?:anyone|someone)|in a relationship)|do you (?:have (?:a (?:crush(?: on (?:someone|anyone|me))?|partner|boyfriend|girlfriend)|someone you like)|(?:like|love|miss) (?:me|someone|anyone)(?: too)?)|who do you (?:like|have a crush on))$/.test(line)) return true
+  if ((previous==='unknown' || previous==='private') && /^(?:那你|你|是不是我|是我|是谁|谁|真的|is it me|what about you|who)$/.test(line)) return true
 }
-
-matchQuestion.chatReply = (id,lang) => Object.hasOwn(phoneReplies,id)
-  ? {id,answer:phoneReplies[id][lang],source:'chat',citations:[]} : null
 
 function matchQuestion(text, previous) {
   if (restricted.test(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}/i.test(text)) return 'private'
   if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^(?:你(?:觉得|认为|看))?我/.test(text)) return 'private'
-  const phone = phoneIntent(text,previous)
-  if (phone) return phone
+  if (personalChat(text,previous) || /^(?:你好|您好|在吗|哈喽|hi|hello|hey)[呀啊!！。？?\s]*$/i.test(text)) return 'unknown'
+  if (/帮我写|帮我改|代写|润色|改写|再短|短一点|发微信|draft (?:me |a )|rewrite|rephrase|make it shorter/i.test(text)) return 'unknown'
   if (!aboutYining(text,previous)) return 'advice'
   if (/厦门|天津|重庆|川渝|北京|九寨沟|成都|xiamen|chongqing|tianjin|beijing|chengdu|哈贝马斯|金钱心理学|大炮打蚊子|金榜题名|公共空间|纸质书|整理衣|上下文工程|multi-agent/i.test(text)) return 'passage'
   if (/东南大学|复旦|清华|北大|南洋大学|东大|南开大学|southeast university|fudan university/i.test(text)) return 'unknown'
@@ -69,14 +58,17 @@ function matchQuestion(text, previous) {
   if (/去过多少个?国家|how many countries/i.test(text) ||
       travel && /什么时候|何时|哪天|预算|计划|行程|下一站|去哪|\b(when|where|plans?|budget|itinerary)\b/i.test(text) ||
       previous==='travel' && /^(?:那|你)?(?:什么时候出发|预算多少|下一站|有计划吗)/.test(text)) return 'unknown'
+  if (travel && /去过|去没去|到过|在哪|哪[个位座里]|去.{1,8}旅[行游]|(?:travel(?:led|ed)?|been) to\b/i.test(text)) return 'passage'
   if (travel) return 'travel'
   if (/scroll|screen time|phone habit|刷手机|玩手机|屏幕时间/i.test(text)) return 'phone'
   if (/(wait|等).*(AI|GPT|答复|回复|回答)|(AI|GPT).*(wait|等|delay|分心|走神)/i.test(text)) return 'delay'
   if (/talk about|chat about|聊些?什么/i.test(text) || !specificCampus && /\binterests?\b|curious about|兴趣/i.test(text)) return 'topics'
+  if (/coffee chat/i.test(text) && /跟进|感谢|之后|结束|心得|follow.up|thank|after|tips/i.test(text)) return 'passage'
   if (/coffee chat|meet up|(?:can|could|shall) we meet\b|(?:meet|chat with) you\b|grab (?:a )?(?:cup|coffee)|(?:get|have) coffee with you/i.test(text)) return 'coffee'
   if (/约聊|约你|约个?咖啡|能约|可以约|见个?面吗|聊一?聊吗|[找和跟]你聊|(?:一起|请你|和你|跟你)喝杯?咖啡/.test(text)) return 'coffee'
   if (specificCampus) return 'passage'
   if (/contribute|collaborat|help (out|with) (the project|onepage)|合作|贡献/i.test(text)) return 'contribute'
+  if (/github/i.test(text) && /账号|帐号|用户名|主页|个人|profile|username|handle|account/i.test(text)) return 'passage'
   if (/github|install|download|安装|下载/i.test(text)) return 'install'
   if (/one\s?page|focus|project|extension|bilibili|built|build|demo|video|插件|项目|一页专注|演示|防分心|首页推荐|屏蔽推荐/i.test(text)) {
     if (/why|inspir|motivat|为什么|为啥|初衷/i.test(text)) return 'why'
@@ -98,6 +90,7 @@ function matchQuestion(text, previous) {
   if (/curiosity|judg(e)?ment|hands dirty|matters most|skills|好奇心|判断力|实践能力|什么最重要/i.test(text)) return 'curiosity'
   if (/going first|before.*ready|prepared|start before|principle|^thoughts$|准备好|先开始|迈出第一步/i.test(text)) return 'note'
   if (/\bbooks?\b|self as method|xiang biao|wu qi|reading|书籍|哪本书|把自己作为方法|推荐.*书|项飙/i.test(text)) return 'book'
+  if (/qing dao|qingdao|轻刀快马/i.test(text) && /哪一?期|最喜欢|episode|favou?rite/i.test(text)) return 'passage'
   if (/qing dao|qingdao|轻刀快马/i.test(text)) return 'youth'
   if (/episode|jiayi weng|翁家翌|翁嘉毅|哪一?期/i.test(text)) return 'episode'
   if (/whynot|why not\s?tv|tairan|何泰然/i.test(text)) return 'interviews'
@@ -107,7 +100,7 @@ function matchQuestion(text, previous) {
     if (/^why\b|inspir|为什么/i.test(text)) return 'why'
     if (/how.*work|怎么用|哪些网站/i.test(text)) return 'how'
   }
-  if (/writ(e|ing|ten)|essay|article|blog|\bposts?\b|文章|博客|帖子|笔记|写过/i.test(text)) return 'writing'
+  if (/^你(?:都)?写过(?:什么|哪些)(?:文章|博客|随笔)?[吗呢?？]*$|^what have you written[?]?$/i.test(text)) return 'writing'
   if (/contact|e-?mail|reach you|socials|say hello|微信号|小红书账号|抖音号|邮箱|怎么联系|^(xiaohongshu|wechat|douyin|微信|小红书|抖音|公众号)[？?]?$/i.test(text)) return 'contact'
   return 'passage'
 }
