@@ -66,6 +66,10 @@ function findNote(text) {
     return {text:chinese ? '我想聊 AI 与产品、教育、出海与国际化，还有转码。' : interests, links:[['Chat','#coffee']], exact:true}
   }
   const query = text.toLowerCase()
+  const ielts = document.querySelector('#writing .ielts a')
+  if (ielts && /ielts|雅思/i.test(text)) {
+    return {text:ielts.textContent, links:[['Read the essay',ielts.getAttribute('href')]], exact:true}
+  }
   const posts = xhsPosts.filter(post => !post.blog && (query.includes(post.title.toLowerCase()) || post.topics.some(topic => query.includes(topic))))
   if (posts.length) {
     const titles = posts.slice(0,2).map(post => '“' + post.title + '”').join(' and ')
@@ -140,8 +144,8 @@ function findNote(text) {
   if (thought) {
     const note = document.getElementById(thought[1])
     const links = [['Read the note','#' + note.id]]
-    const source = note.querySelector('a')
-    if (source) links.push(['Stanford speech',source.href])
+    const source = note.querySelector('a[href]')
+    if (source) links.push([source.title || 'Stanford speech',source.getAttribute('href')])
     const body = [...note.querySelectorAll('p, blockquote, li')].map(item => item.textContent).join(' · ')
     return {text:body, links}
   }

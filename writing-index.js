@@ -1,5 +1,12 @@
 // Generated from posts by build-blog.cjs
-const blog = []
+const blog = [
+  {
+    "slug": "it-took-me-almost-a-year-to-take-ielts",
+    "title": "It took me almost a year to take IELTS",
+    "summary": "I scored 5 in listening and 5.5 in reading on my first IELTS mock test in January. By the time I sat the exam in December, the hardest part had been getting past my fear of not being good enough.",
+    "category": "Essay"
+  }
+]
 const xhsPosts = [
   {
     "title": "南大 Coffee Chat｜此贴长期有效",

@@ -9,11 +9,11 @@
   <link rel="preload" href="assets/objects.webp" as="image">
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
-  <link rel="stylesheet" href="desk.css?v=4">
+  <link rel="stylesheet" href="desk.css?v=5">
   <script src="type.js" defer></script>
-  <script src="writing-index.js?v=2" defer></script>
-  <script src="desk.js?v=4" defer></script>
-  <script src="twin.js?v=3" defer></script>
+  <script src="writing-index.js?v=3" defer></script>
+  <script src="desk.js?v=5" defer></script>
+  <script src="twin.js?v=4" defer></script>
 </head>
 <body>
 <header>
@@ -67,7 +67,7 @@
             <p>You don’t have to be fully prepared to start.</p>
           </div>
           <span class="corner" aria-hidden="true"></span>
-          <button type="button" class="restore" aria-label="Peel off Going first">
+          <div class="restore">
             <svg viewBox="0 0 128 84" aria-hidden="true">
               <path fill="#fff3ac" d="M44.6 9Q46 5 48.7 8.3L63 26 79 24.4Q83 24 81.3 27.7L73 46 78.6 62Q80 66 76 64.8L53 58 31.4 71.8Q28 74 28.7 70L32 51 13.4 39.1Q10 37 14 36L37 30Z"/>
               <path d="m39 36 6 2m12-2 5-4M44 39l.4 2m14-4 .3 2M49 49q4-5 9-3"/>
@@ -82,8 +82,9 @@
               <path fill="#fff3ac" d="M79 56q-2-3-6-3c-8 1-8-8-1-9l9 1q5 2 2 6Z"/>
               <path stroke-width="2" d="m12 79 23-4-10 5 19-3"/>
             </svg>
-            IELTS 7.0; fight the fear
-          </button>
+            <button type="button" aria-label="Peel off Going first"></button>
+            <span><a title="My IELTS essay" inert>IELTS 7.0</a>; fight the fear</span>
+          </div>
         </article>
         <article id="connecting-dots" class="sticky">
           <div class="paper">

@@ -87,6 +87,8 @@ i {
 }
 .restore svg {width:auto;height:clamp(60px,6vw,78px);fill:none;stroke:var(--blue);stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
 .restore::after {content:"↶ Put back";color:var(--blue);font:550 .82rem/1.5 var(--sans)}
+.restore button {position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer}
+.restore a {position:relative;z-index:1;text-decoration:underline;text-underline-offset:.13em}
 .sticky.peeled {--peel:200%;filter:none}
 .sticky.peeled .paper,.sticky.peeled::after {visibility:hidden;transition:visibility 0s .6s,opacity .16s .44s;opacity:0}
 .sticky.peeled .corner {display:none}
@@ -157,11 +159,16 @@ figcaption {margin-top:.75rem;font-size:.92rem;color:#555}
 .notes ul {margin:.5em 0 0;padding-left:.9em}
 .notes li::marker {color:#1643bc}
 .notes blockquote {margin:0 0 .32em}
-.notes a {display:block;width:fit-content;margin-left:auto;margin-right:max(1em,12%);font-size:.92em;text-decoration:none}
-.notes a:hover {text-decoration:underline}
+.notes .paper a {display:block;width:fit-content;margin-left:auto;margin-right:max(1em,12%);font-size:.92em;text-decoration:none}
+.notes .paper a:hover {text-decoration:underline}
 #writing .blank {border-top:1px solid #23242538;padding-top:1.5rem;font:500 1.9rem/1.3 Caveat,cursive;color:var(--blue)}
 #writing h2 a {color:inherit;text-decoration:none}
 #writing h2 a:hover {color:var(--blue);text-decoration:underline}
+#writing .ielts {position:relative;padding-right:26%;min-height:clamp(8rem,19vw,11rem);display:grid;align-content:center}
+#writing .ielts a::after {
+  content:"";position:absolute;top:50%;right:1%;width:21%;aspect-ratio:1;transform:translateY(-50%);
+  background:url(assets/writing.webp) -1% 100%/300% 200% no-repeat;filter:drop-shadow(1px 7px 4px #271a171c)
+}
 .timeline {position:relative;height:clamp(900px,128svh,1450px)}
 .timeline svg {position:absolute;width:100%;height:100%;fill:none;stroke:#174be53b;stroke-width:2;stroke-dasharray:.003 .008;stroke-linecap:round}
 .timeline .ink {stroke:var(--blue);stroke-width:3;stroke-dasharray:1}

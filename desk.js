@@ -129,6 +129,10 @@ for (const post of blog) {
   const link = document.createElement('a')
   link.href = 'blog/' + post.slug + '/' + (location.protocol === 'file:' ? 'index.html' : '')
   link.textContent = post.title
+  if (post.slug === 'it-took-me-almost-a-year-to-take-ielts') {
+    article.className = 'ielts'
+    document.querySelector('#going-first .restore a').href = link.getAttribute('href')
+  }
   heading.append(link)
   article.append(category, heading)
   writing.append(article)
@@ -137,8 +141,9 @@ for (const post of blog) {
 function peelNote(note, peeled) {
   note.classList.toggle('peeled', peeled)
   note.title = peeled ? 'Put the note back' : 'Peel off the note'
+  note.querySelector('.restore a')?.toggleAttribute('inert', !peeled)
   const button = note.querySelector('button')
-  button.setAttribute('aria-label', peeled ? button.textContent.trim() + ' ' + note.title : button.dataset.label)
+  button.setAttribute('aria-label', peeled ? (button.textContent.trim() + ' ' + note.title).trim() : button.dataset.label)
 }
 
 for (const note of document.querySelectorAll('.sticky')) {

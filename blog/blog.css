@@ -9,7 +9,7 @@ a:is(:hover,:focus-visible) {color:var(--blue);text-decoration:underline}
 .refs a::after {content:"";display:inline-block;vertical-align:-.13em;background:currentColor;opacity:.65;mask:url(/assets/link.svg) center/contain no-repeat;width:1em;height:1em;margin-left:.35em}
 .reader [lang] {padding-top:2.25rem;border-top:1px solid #28282844;margin-top:2.25rem}
 .reader [lang] p,.reader li {font:1.21rem/1.95 var(--song);overflow-wrap:anywhere}
-.reader [lang] p {margin:1.1em 0}
+.reader [lang] p {margin:1.1em 0;white-space:pre-line}
 .reader [lang] h3 {margin-top:2.25em}
 .reader [lang] h2,.reader [lang] h3 {line-height:1.45;text-wrap:balance}
 .reader pre {background:#f1f0e9;padding:1rem;overflow-x:auto;border-radius:6px}
