@@ -91,12 +91,10 @@ function element(parent, tag, text = '', name = '') {
   parent.append(node)
   return node
 }
-function suggest(container, id, chinese=false, example, icon) {
-  const text = example || (chinese ? zhPrompts[id] : notes[id][0])
-  if (!text || (!example && !facts[id]?.lines.length)) return
-  const button = element(container, 'button', '', icon || sources[facts[id]?.source]?.[0] || 'star')
-  if (container !== follow) element(button, 'i').setAttribute('aria-hidden','true')
-  element(button, 'span', text)
+function suggest(id,chinese) {
+  const text = chinese ? zhPrompts[id] : notes[id][0]
+  if (!text || !facts[id]?.lines.length) return
+  const button = element(follow,'button',text)
   button.onclick = event => {
     answer(text,id)
     if (!event.detail) {
@@ -177,20 +175,51 @@ function replyBlocks(parent,text) {
     parts.forEach((part,i)=>i%2 ? element(block,'strong',part) : block.append(part))
   }
 }
-function replySources(turn,answer,citations,chinese) {
+function inlineSource(response,sentence,title,label,href) {
+  const text = sentence.trim().replace(/^-\s+/,'').replace(/\*\*([^*]+)\*\*/g,'$1')
+  if (!text) return false
+  for (const block of response.querySelectorAll('p,li')) {
+    const at = block.textContent.indexOf(text)
+    if (at < 0) continue
+    const mentioned = [title,label].find(name=>text.includes(name)) || (text.length<=56 && !/[。！？.!?]$/.test(text) ? text : null)
+    let offset = at + (mentioned ? text.indexOf(mentioned) : text.replace(/[。！？.!?]$/,'').length)
+    const walker = document.createTreeWalker(block,NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      if (offset > node.length || (mentioned && offset===node.length)) { offset -= node.length; continue }
+      if (mentioned && !node.data.startsWith(mentioned,offset)) return false
+      const rest = node.splitText(offset)
+      const fragment = document.createDocumentFragment()
+      if (mentioned) rest.deleteData(0,mentioned.length)
+      else fragment.append(response.lang ? '（见《' : ' (see ')
+      cite(fragment,mentioned===text ? text : label,href,title)
+      if (!mentioned) fragment.append(response.lang ? '》）' : ')')
+      rest.before(fragment)
+      return true
+    }
+  }
+  return false
+}
+function replySources(turn,answer,citations,chinese,response) {
   const grouped = new Map()
-  for (const {url,title,quote} of citations) {
+  for (const {url,title,quote,sentence,anchor} of citations) {
     const href = citationURL(url,title)
     if (!href || !title || !quote) continue
-    if (!grouped.has(href)) grouped.set(href,{title,quotes:new Set()})
-    grouped.get(href).quotes.add(quote)
+    if (!grouped.has(href)) grouped.set(href,{title,quotes:new Set(),sentences:[]})
+    const group = grouped.get(href)
+    group.quotes.add(quote)
+    if (typeof sentence==='string') group.sentences.push(typeof anchor==='string' && anchor && sentence.includes(anchor) ? anchor : sentence)
   }
-  for (const [href,{title,quotes}] of grouped) {
+  for (const [href,{title,quotes,sentences}] of grouped) {
+    const label = title.replace(/^(?:\d+#\s*|0\d\s*|\d{2}\s+)/,'') || title
+    const inline = response && sentences.some(s=>inlineSource(response,s,title,label,href))
+    const displayed = [...quotes].every(q=>answer.includes(q))
+    if (inline && displayed) continue
     const row = element(turn,'div','','references')
-    cite(row,title+(href.startsWith('#')?' →':' ↗'),href,title)
-    if ([...quotes].every(q=>answer.includes(q))) continue
+    if (!inline) cite(row,label+(href.startsWith('#')?' →':' ↗'),href,title)
+    if (displayed) continue
     const details = element(row,'details')
-    element(details,'summary',chinese ? '看原文' : 'Excerpt')
+    element(details,'summary',chinese ? '看原文' : 'Excerpt').title = label
     element(details,'blockquote',[...quotes].join('\n\n'))
     details.ontoggle = () => { if (details.open) row.scrollIntoView({block:'nearest'}) }
   }
@@ -200,7 +229,7 @@ function showReply(turn,response,answer,citations,source) {
     response.replaceChildren()
     element(response,'small',response.lang ? 'AI 建议' : 'AI suggestion','advice-label')
     replyBlocks(response,answer)
-    if (Array.isArray(citations)) replySources(turn,answer,citations,response.lang)
+    if (Array.isArray(citations)) replySources(turn,answer,citations,response.lang,response)
     return
   }
   response.textContent = answer
@@ -349,25 +378,13 @@ async function answer(text,id) {
   lastContext = source==='email' ? '' : text+' '+(citations?.[0]?.title || '')+' '+reply
   follow.replaceChildren()
   follow.hidden = false
-  for (const key of notes[id].slice(1)) suggest(follow,key,chinese)
+  for (const key of notes[id].slice(1)) suggest(key,chinese)
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
 function closeDesk() {
   cancelAnswer()
   dialog.close()
 }
-const starters = dialog.querySelector('.suggestions')
-if (endpoint) {
-  for (const [icon,text] of [
-    ['book','I like one major. My parents want me to pick another.'],
-    ['computer','I have an idea for an app, but I can’t code yet.'],
-    ['coffee','I just had a great coffee chat. How do I follow up?'],
-    ['travel','I could study abroad, but I’d miss an internship.']
-  ]) suggest(starters,'advice',false,text,icon)
-} else {
-  for (const id of ['njuOpinion','why','book','coffee']) suggest(starters,id)
-}
-if (!start.querySelector('button')) start.querySelector('.prompt-title').hidden = true
 const dial = document.querySelector('.dial')
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
 dial.onclick = () => dialog.showModal()
@@ -385,8 +402,7 @@ restart.onclick = () => {
   start.hidden = false
   field.value = ''
   updateInput()
-  const target = start.querySelector('button') || field
-  target.focus({preventScroll:true})
+  field.focus({preventScroll:true})
 }
 field.oninput = updateInput
 field.onkeydown = event => {

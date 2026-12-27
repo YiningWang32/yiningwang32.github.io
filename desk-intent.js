@@ -3,19 +3,22 @@ const restricted = /\bc?gpa\b|grade point average|绩点|phone number|salary|手
 // Topics alone don't tell us who needs help. Only route clear questions about
 // Yining, her work and follow-ups to a personal answer.
 function aboutYining(text,previous) {
+  // Reading or trying Yining’s work is often just the visitor’s context.
+  text = text.replace(/(?:看|读|听|用|照|参考|试)[过了完着]*你的|\b(?:read(?:ing)?|watch(?:ed|ing)?|tried|using|used|following) your\b/gi,'')
   if (/约你|[找跟和]你聊|[跟和请]你喝|可以在.{0,8}见面|怎么联系你|meet (?:you|up with you)|coffee with you|can we grab coffee|could we meet|join your coffee|contact you|get in touch/i.test(text)) return true
   if (/我[该能]|建议|给我.{0,6}意见|你(?:觉得|认为|说|看)我|如果你是我|换作你|怎么办|该不该|要不要|适合我|我(?:现在|自己|最近|也|有点|想|在).{0,45}(?:怕|但|纠结|犹豫|担心|迷茫)/.test(text)) return false
   if (/\b(should I|I should|for me|help me|would you (?!like to)|advice|tips|your (?:take|perspective|opinion on my))\b/i.test(text)) return false
   if (/你(?:当时|当年|之前|以前|是怎么|自己|本人|的|在|做过|有没有|怎么(?!看)|喜欢|想|学|读|写过|考|最近|平时|认识|最|是谁|有|会不会|什么|雅思|听力|去过|一共)|让你|艺凝|\b(?:yining|your|about you|(?:did|do|will|have|are|were) you|you (?:like|dream|built|wrote))\b/i.test(text)) return true
   if (/我|\b(?:I|my|we|our)\b/i.test(text)) return false
   if (/^(?:你(?:认为|觉得|怎么看|如何评价))?(?:南京大学|南大|学校|社科试验班|社会科学实验班|东南大学).{0,4}(?:怎么样|如何|咋样|是什么体验)[？?。！!]*$|如何看待(?:南大|社会科学)|在南大学习的体验|^南大食堂|^(?:仙林|鼓楼)有哪些|what.*(?:like.*(?:nju|nanjing university)|interesting about (?:xianlin|gulou))|studying at nju/i.test(text)) return true
-  if (/旅行.*回忆|^想去世界各地|^环游世界.*预算|^雅思.*(?:分|成绩|考得怎么样)|best thing about ai|^(?:一页专注|onepage focus|what is onepage focus|联系方式|自我介绍|mbti|github|coffee chat)\s*(?:怎么用|怎么安装|是什么)?[？?。！!]*$/i.test(text)) return true
+  if (/^雅思(?:总分|听力|成绩)?(?:(?:考了?|是)?(?:几分|多少分?)|总分|成绩|考得怎么样)呢?[？?。！!]*$/.test(text)) return true
+  if (/旅行.*回忆|^想去世界各地|^环游世界.*预算|best thing about ai|^(?:一页专注|onepage focus|what is onepage focus|联系方式|自我介绍|mbti|github|coffee chat)\s*(?:怎么用|怎么安装|是什么)?[？?。！!]*$/i.test(text)) return true
   return Boolean(previous && previous!=='advice' && /^(?:那|后来|还有|更具体)?(?:课程|口语|阅读|写作|听力|分数|总分|成绩|结果|什么时候出发|预算多少|下一站|有计划吗|为什么|还有|然后|比如|讲过书吗|怎么用|怎么安装|why|what about (?:speaking|writing|reading|listening)|tell me more)(?:呢|怎么样)?[？?。！!]*$/i.test(text))
 }
 
 function matchQuestion(text, previous) {
   if (restricted.test(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}/i.test(text)) return 'private'
-  if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^我/.test(text)) return 'private'
+  if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^(?:你(?:觉得|认为|看))?我/.test(text)) return 'private'
   if (!aboutYining(text,previous)) return 'advice'
   if (/厦门|天津|重庆|川渝|北京|九寨沟|成都|xiamen|chongqing|tianjin|beijing|chengdu|哈贝马斯|金钱心理学|大炮打蚊子|金榜题名|公共空间|纸质书|整理衣|上下文工程|multi-agent/i.test(text)) return 'passage'
   if (/东南大学|复旦|清华|北大|南洋大学|东大|南开大学|southeast university|fudan university/i.test(text)) return 'unknown'
