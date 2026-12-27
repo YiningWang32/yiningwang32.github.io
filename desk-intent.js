@@ -3,7 +3,8 @@ function matchQuestion(text, previous) {
   if (restricted.test(text)) return 'private'
   if (/厦门|天津|重庆|川渝|北京|九寨沟|成都|xiamen|chongqing|tianjin|beijing|chengdu|哈贝马斯|金钱心理学|大炮打蚊子|金榜题名|公共空间|纸质书|整理衣|上下文工程|multi-agent/i.test(text)) return 'passage'
   if (/东南大学|复旦|清华|北大|南洋大学|东大|南开大学|southeast university|fudan university/i.test(text)) return 'unknown'
-  const campus = /南京大学|南大(?!学)|你们学校|你的学校|大学生活|校园生活|\bnju\b|nanjing university|your university|college life/i.test(text)
+  const campus = /南京大学|南大(?!学(?!习))|你们学校|你的学校|^学校|大学生活|校园生活|\bnju\b|nanjing university|your university|college life/i.test(text)
+  if (campus && /图书馆|library/i.test(text)) return 'passage'
   if (campus && /宿舍|住宿|物理系|院系|学费|奖学金|就业率|dorm|housing|tuition|scholarship|department/i.test(text)) return 'unknown'
   const onCampus = campus || ['study','social','njuOpinion','njuLunch','njuCourses','njuFood'].includes(previous)
   if (/午餐会|讲过书|book talk|lunchtime talk/i.test(text) || previous==='njuOpinion' && /分享|脱稿|你呢|你自己|did you|^为什么呢?[?？]?$|^why[?？]?$/i.test(text)) return 'njuLunch'
@@ -12,7 +13,8 @@ function matchQuestion(text, previous) {
   if (/社会科学(?:[实试]验班|大类|专业|分流)|社科(?:[实试]验班|大类|分流)|南大社科|南京大学社科|social sciences?\b/i.test(text)) {
     return 'social'
   }
-  if (/what.*(major|study at)|what do you study|where.*(study|college)|who is yining|who are you|introduce yourself|about yourself|什么专业|专业是|读什么|学什么|哪个学校|哪所大学|哪里.*(读书|上学)|自我介绍|你是谁/i.test(text)) return 'study'
+  if (/what (do you study|are you studying|is your major|did you study)|what[’']s your major|what major|where.*(study|college)|who is yining|who are you|introduce yourself|about yourself|什么专业|专业是|读什么|学什么|哪个学校|哪所大学|哪个大学|哪里.*(读书|上学)|自我介绍|你是谁/i.test(text)) return 'study'
+  if (campus && /适合我|适不适合|right for me/i.test(text)) return 'unknown'
   if (campus && /怎么样|咋样|怎么评价|怎么看|如何|体验|感受|印象|感想|评价|值不值得|喜欢|觉得|认为|看法|校园生活|大学生活|think|feel|like|opinion|how (is|was)|life at/i.test(text)) return 'njuOpinion'
   if (previous==='njuOpinion' && /比如|具体|还有呢|举个|多说|tell me more|example/i.test(text)) return 'njuCourses'
   const asksScore = /scor|band|result|grade|\bmarks?\b|what did .*get|how did .*do (on|in)|几分|多少分|考了?多少|分数|成绩|结果|考得怎么样/i.test(text)
