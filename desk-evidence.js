@@ -565,5 +565,26 @@ const deskFacts = {
         "quote": "南大食堂我最爱的单品是椰子鸡。 昨天问了一下竟然可以单独买椰子！好耶！"
       }
     ]
+  },
+  "sights": {
+    "source": "writing",
+    "lines": [
+      {
+        "en": "In Xiamen, I liked wandering around Shapowei more than Zhongshan Road. There are lots of little independent food stalls, and I loved the oyster omelet with sweet chili sauce.",
+        "zh": "厦门的话，我觉得沙坡尾比中山路步行街好逛。那边有好多个人开的小吃店，我吃到的海蛎煎配上甜辣酱，真的好吃！",
+        "title": "厦门游记",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-c8ed7ace50763a3c3dcf/",
+        "quote": "感觉沙坡尾比中山路步行街好逛，里面的店铺并不是千篇一律的连锁店，也有很多个人开的小吃店。我在那里吃到了海蛎煎，海蛎配上煎蛋、甜辣酱，十分美味。"
+      },
+      {
+        "en": "In Chongqing, you can walk from Jiefangbei to the nearby Eighteen Steps and the Mountain City Trail.",
+        "zh": "要是去重庆，解放碑附近就是十八梯和山城步道，可以顺路一起逛。",
+        "title": "川渝行记",
+        "platform": "blog",
+        "url": "https://yiningwang32.github.io/blog/post-d05add553a2947c78974/",
+        "quote": "解放碑附近就是十八梯、山城步道，可以顺带着一起逛。"
+      }
+    ]
   }
 }

@@ -26,11 +26,20 @@ function personalChat(text,previous) {
   if ((previous==='unknown' || previous==='private') && /^(?:那你|你|是不是我|是我|是谁|谁|真的|is it me|what about you|who)$/.test(line)) return true
 }
 
+const featuredCity = /厦门|重庆|\b(?:xiamen|chongqing)\b/i
+
 function matchQuestion(text, previous) {
   if (restricted.test(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}/i.test(text)) return 'private'
   if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^(?:你(?:觉得|认为|看))?我/.test(text)) return 'private'
   if (personalChat(text,previous) || /^(?:你好|您好|在吗|哈喽|hi|hello|hey)[呀啊!！。？?\s]*$/i.test(text)) return 'unknown'
   if (/帮我写|帮我改|代写|润色|改写|再短|短一点|发微信|draft (?:me |a )|rewrite|rephrase|make it shorter/i.test(text)) return 'unknown'
+  // Only the open-ended question can use examples from different cities.
+  const trip = text.replace(featuredCity,'').trim().replace(/[啊呀吗呢吧嘛？?！!。~～\s]+$/,'')
+  if (previous==='sights' && featuredCity.test(text) && /^(那|what about)?$/i.test(trip)) return 'sights'
+  if (/^(?:请问|请|能不能|可以)?你?(?:有什么|有没有|有哪些|有)?(?:给我)?(?:推荐(?:几个|一些|一下|哪些|什么)?的?)?(?:旅游|旅行)?(?:景点|景区|目的地)(?:推荐(?:一下)?|有哪些)?$/.test(trip) ||
+      /^(?:(?:what|which) (?:tourist )?(?:attractions|sights|places) (?:do|would) you recommend|(?:any )?(?:sightseeing|travel|tourist attraction) recommendations)$/i.test(trip)) return 'sights'
+  if (/景点|景区|值得去|去哪[里儿]?玩|tourist attraction|sightseeing|places? to visit/i.test(text) ||
+      /推荐|安利|recommend/i.test(text) && /旅游|旅行|目的地|travel|visit/i.test(text)) return 'advice'
   if (!aboutYining(text,previous)) return 'advice'
   if (/厦门|天津|重庆|川渝|北京|九寨沟|成都|xiamen|chongqing|tianjin|beijing|chengdu|哈贝马斯|金钱心理学|大炮打蚊子|金榜题名|公共空间|纸质书|整理衣|上下文工程|multi-agent/i.test(text)) return 'passage'
   if (/东南大学|复旦|清华|北大|南洋大学|东大|南开大学|southeast university|fudan university/i.test(text)) return 'unknown'
@@ -103,6 +112,12 @@ function matchQuestion(text, previous) {
   if (/^你(?:都)?写过(?:什么|哪些)(?:文章|博客|随笔)?[吗呢?？]*$|^what have you written[?]?$/i.test(text)) return 'writing'
   if (/contact|e-?mail|reach you|socials|say hello|微信号|小红书账号|抖音号|邮箱|怎么联系|^(xiaohongshu|wechat|douyin|微信|小红书|抖音|公众号)[？?]?$/i.test(text)) return 'contact'
   return 'passage'
+}
+
+matchQuestion.cardLines = (id,lines,text) => {
+  if (id!=='sights') return lines
+  const city = text.match(featuredCity)?.[0].toLowerCase()
+  return city ? lines.filter(l=>l.zh.includes(city) || l.en.toLowerCase().includes(city)) : lines
 }
 
 if (typeof module !== 'undefined') module.exports = matchQuestion

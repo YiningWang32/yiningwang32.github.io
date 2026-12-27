@@ -53,8 +53,11 @@ deskStoryFor.authored = posts => {
   })
 }
 
-// Keep rhetorical questions with the sentence that answers them.
-deskStoryFor.excerpts = quote => quote.split(/\n|(?<=[。！!][”’]?)|(?<=\.)\s+/u)
+// Remove quoted speech before splitting sentences, including quotes that started
+// in the previous chunk. Keep short inline phrases such as “过线”.
+deskStoryFor.excerpts = quote => quote.replace(/^[^“”]*”/u,'\n')
+  .replace(/“[^”]*[。！？!?][^”]*(?:”|$)/gu,'\n')
+  .split(/\n|(?<=[。！!][”’]?)|(?<=\.)\s+/u)
   .map(s=>s.trim()).filter(s=>s.length>=6 && s.length<=220 && /[。！.!][”’]?$/.test(s) &&
     (s.match(/“/g)||[]).length===(s.match(/”/g)||[]).length &&
     !/^[“”]|https?:|www\.|@|[<>]|\d{7,}|电话号|住址|绩点|\bgpa\b/i.test(s))

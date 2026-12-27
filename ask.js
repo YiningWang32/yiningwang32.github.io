@@ -51,13 +51,13 @@ function citationURL({url,title,platform}) {
   }
 }
 
-function localAnswer(id,chinese) {
+function localAnswer(id,chinese,question) {
   const card = Object.hasOwn(facts,id) && facts[id]
   if (!card?.lines?.length) return
-  const citations = card.lines.map(({en,zh,title,url,platform,quote}) => ({
+  const citations = matchQuestion.cardLines(id,card.lines,question).map(({en,zh,title,url,platform,quote}) => ({
     sentence:chinese ? zh : en,title,url,platform,quote
   }))
-  if (!citations.every(c=>c.sentence?.trim() && c.quote?.trim() && citationURL(c))) return
+  if (!citations.length || !citations.every(c=>c.sentence?.trim() && c.quote?.trim() && citationURL(c))) return
   return {id,answer:citations.map(c=>c.sentence).join(chinese ? '' : ' '),source:card.source,citations}
 }
 
@@ -83,7 +83,7 @@ function verifiedReply(data,chinese,question) {
     if (citations.length<=2 && citations.every(c=>supportedPassage(c,chinese,story))) return data
     return
   }
-  const card = localAnswer(id,chinese)
+  const card = localAnswer(id,chinese,question)
   if (card && source===card.source && card.citations.length===citations.length &&
       citations.every((c,i)=>Object.entries(card.citations[i]).every(([key,value])=>c[key]===value))) return card
 }
@@ -154,7 +154,7 @@ function cancelAnswer() {
 async function answer(text,id) {
   if (pending) return
   const chinese = /\p{Script=Han}/u.test(text)
-  let result = localAnswer(id,chinese)
+  let result = localAnswer(id,chinese,text)
   let message = chinese ? '这个我没找到能引用的原文，先不答啦。' : 'I don’t have a source for that, so I’ll pass.'
   start.hidden = true
   restart.hidden = false
