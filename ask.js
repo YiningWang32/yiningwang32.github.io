@@ -117,7 +117,7 @@ function showWriting(turn,response,text,chinese) {
     const href = citationURL(source)
     const row = element(turn,'div','','references match')
     cite(row,title+(href.startsWith('#')?' →':' ↗'),href,title,[quote])
-    element(row,'blockquote',quote)
+    element(row,'blockquote',searchWriting.excerpt(source,text))
   }
 }
 

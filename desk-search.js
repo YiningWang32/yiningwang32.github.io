@@ -67,27 +67,45 @@ function searchWriting(passages, question, context = '') {
   return results.sort((a,b)=>b.score-a.score).slice(0,5)
 }
 
-// Only show original passages. Bilingual captions are search hints, never excerpts.
-searchWriting.related = function (sources, question, cards = {}) {
-  const normalize = text => text.normalize('NFKC').toLowerCase()
+function normalizeWriting(text) {
+  return text.normalize('NFKC').toLowerCase()
     .replace(/实验班/g,'试验班').replace(/社科(?:试验)?班/g,'社会科学试验班')
     .replace(/\bnanjing university\b|\bnju\b|南大(?!学)/g,'南京大学')
     .replace(/\bsocial sciences?\b/g,'社会科学').replace(/\bielts\b/g,'雅思')
     .replace(/\bprepar(?:ing|e) for\b|准备(?=雅思)/g,'备考')
     .replace(/\bone\s?page\s?focus\b/g,'一页专注')
+}
+
+// A passage can span several paragraphs, even across a stripped URL.
+searchWriting.excerpt = function ({platform,title,quote}, question) {
+  if (platform==='site' && quote.includes(title+' ')) {
+    const prefix = quote.split(title+' ')[0]
+    if (!/[.?!]/.test(prefix)) return quote.slice(prefix.length+title.length+1)
+  }
+  if (platform!=='blog' || !quote.includes('\n')) return quote
+  const rows = quote.split('\n').map(quote=>({title,quote}))
+  const paragraphs = rows.filter(p=>/[。！？.!?”」）…]$/.test(p.quote))
+  const candidates = paragraphs.length ? paragraphs : rows
+  candidates.sort((a,b)=>b.quote.length-a.quote.length)
+  return searchWriting(candidates,normalizeWriting(question))[0]?.quote || candidates[0].quote
+}
+
+// Only show original passages. Bilingual captions are search hints, never excerpts.
+searchWriting.related = function (sources, question, cards = {}) {
   const lines = Object.values(cards).flatMap(c=>c.lines)
   const records = sources.map(source=>{
     const hints = lines.filter(l=>l.title===source.title && source.quote.includes(l.quote))
       .flatMap(l=>[l.zh,l.en])
-    return {source,title:normalize(source.title),quote:normalize([source.quote,...hints].join('|'))}
+    return {source,title:normalizeWriting(source.title),quote:normalizeWriting([source.quote,...hints].join('|'))}
   })
   const compact = text => text.replace(/[\p{P}\s]+/gu,'')
-  const name = compact(normalize(question))
+  const normalized = normalizeWriting(question)
+  const name = compact(normalized)
   const named = records.filter(r=>{
     const title = compact(r.title)
     return r.source.platform==='blog' && (name.includes(title) || (name.length>=4 && title.includes(name)))
   })
-  const query = normalize(question).replace(/(?:浏览器)?插件|\bbrowser extension\b/g,'浏览器插件')
+  const query = normalized.replace(/(?:浏览器)?插件|\bbrowser extension\b/g,'浏览器插件')
     .replace(/仙林(?!校区)/g,'仙林校区').replace(/雅思(?=[\p{Script=Han}])/gu,'雅思 ')
   // Long questions can bury a distinctive phrase under many unrelated words.
   const phrases = new Set([...query.matchAll(/(?=([\p{Script=Han}]{4}))|雅思/gu)].map(m=>m[1]||m[0]))
