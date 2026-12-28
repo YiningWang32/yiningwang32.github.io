@@ -117,6 +117,7 @@ function showReply(turn,response,{answer,citations}) {
   }
 }
 function updateInput() {
+  field.setCustomValidity('')
   send.disabled = Boolean(pending) || !field.value.trim()
   field.style.height = 'auto'
   if (field.value) field.style.height = field.scrollHeight+'px'
@@ -132,8 +133,9 @@ function cancelAnswer() {
 }
 async function answer(text,id) {
   if (pending) return
-  const chinese = /\p{Script=Han}/u.test(text)
+  const chinese = matchQuestion.isChinese(text)
   let result
+  let interrupted = false
   let message = chinese ? '这个我没找到能引用的原文，先不答啦。' : 'I don’t have a source for that, so I’ll pass.'
   start.hidden = true
   restart.hidden = false
@@ -151,6 +153,7 @@ async function answer(text,id) {
   if (id==='search' && !endpoint) {
     message = chinese ? '本地预览无法检索原文，请打开在线网站再试。' : 'Search is unavailable in this preview. Please try the live site.'
   } else if (id==='search' && navigator.onLine===false) {
+    interrupted = true
     message = chinese ? '现在离线，联网后再试吧。' : 'You’re offline. Please reconnect and try again.'
   } else if (id==='search') {
     const request = new AbortController()
@@ -167,6 +170,7 @@ async function answer(text,id) {
       }
     } catch (error) {
       if (pending !== request) return
+      interrupted = true
       message = chinese ? '暂时查不到原文，稍后再试吧。' : 'I can’t check my writing right now. Please try again later.'
       if (error.message==='burst') message = chinese ? '提问有点快，过一分钟再试。' : 'Please wait a minute before asking again.'
       if (error.message==='daily') message = chinese ? '今天的全站 AI 问答次数已用完，北京时间早上 8 点恢复。' : 'The site’s daily AI limit resets at 08:00 Beijing time.'
@@ -178,11 +182,11 @@ async function answer(text,id) {
     updateInput()
   }
   if (result) showReply(turn,response,result)
-  else {
-    recent.length = 0
-    response.textContent = message
+  else response.textContent = message
+  if (!interrupted) {
+    if (!result) recent.length = 0
+    previous = result ? 'search' : (id==='private' ? 'private' : 'unknown')
   }
-  previous = result ? 'search' : (id==='private' ? 'private' : 'unknown')
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
 function closeDesk() {
@@ -217,6 +221,11 @@ field.form.onsubmit = e => {
   e.preventDefault()
   const text = field.value.trim()
   if (!text || pending) return
+  if (!catalogue.length || typeof matchQuestion!=='function' || typeof matchQuestion.isChinese!=='function' || typeof blog==='undefined' || typeof email!=='string') {
+    field.setCustomValidity(/\p{Script=Han}/u.test(text) ? '问答没有加载完整，请先复制问题，再刷新页面。' : 'Chat didn’t load completely. Copy your question and reload the page.')
+    field.reportValidity()
+    return
+  }
   field.value = ''
   updateInput()
   answer(text,matchQuestion(text,previous))

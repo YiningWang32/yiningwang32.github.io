@@ -120,7 +120,7 @@ for (const item of objects) {
 }
 
 const writing = document.querySelector('#writing')
-if (blog.length) {
+if (typeof blog !== 'undefined' && blog.length) {
   writing.querySelector('.blank').remove()
   const topics = writing.querySelector('.topics')
   const original = 'it-took-me-almost-a-year-to-take-ielts'

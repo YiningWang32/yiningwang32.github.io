@@ -1,4 +1,13 @@
-const restricted = /\bc?gpa\b|grade point average|绩点|phone number|salary|手机号|工资|学号|宿舍号|身份证|家庭住址|录取分数|分数线|分流规则|cutoff/i
+const restricted = /phone number|手机号|学号|宿舍号|身份证|家庭住址|录取分数|分数线|分流规则|cutoff/i
+const contactInfo = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}|微信\s*(?:号|id|[a-z][\w-]{5,})|wechat\s*(?:id|account)|(?:微信|wechat|\bwx)\s*(?:(?:是|is\b|[:=])\s*[\w-]+|[a-z][\w-]*[\d_-])/i
+
+// A visitor can ask for help without disclosing or requesting a personal number.
+function privateDetail(clause) {
+  if (!/\bc?gpa\b|grade point average|绩点|工资|\bsalary\b|(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分|几分)|(?:speaking|reading|writing) (?:band|score)/i.test(clause)) return false
+  const withoutDuration = clause.replace(/\d+\s*(?:天|周|个月|(?:days?|weeks?|months?)\b)/gi,'')
+  if (/\d|多少|几分|[你她](?!觉得|认为|建议)[^我]*$|\b(?:your|her|how much)\b/i.test(withoutDuration)) return true
+  return !/我|自己|提高|提升|改善|谈薪|\b(?:my|i|improve|negotiat\w*)\b/i.test(clause)
+}
 
 function personalChat(text,previous) {
   const line = text.normalize('NFKC').toLowerCase().trim()
@@ -11,11 +20,24 @@ function personalChat(text,previous) {
 }
 
 function matchQuestion(text, previous) {
-  if (restricted.test(text) || /[\w.+-]+@[\w.-]+\.[a-z]{2,}|1[3-9](?:[ -]?\d){9}/i.test(text)) return 'private'
-  if (/^(?:你|她|雅思|那)?(?:的|当时)?.{0,7}(?:口语|阅读|写作).{0,4}(?:成绩|分数|多少分)|\b(?:your|her) .{0,12}(?:speaking|reading|writing) (?:band|score)/i.test(text) && !/^(?:你(?:觉得|认为|看))?我/.test(text)) return 'private'
+  const normalized = text.normalize('NFKC')
+  if (restricted.test(normalized) || contactInfo.test(normalized) || normalized.split(/[。!?,;\n]/).some(privateDetail)) return 'private'
   if (personalChat(text,previous) || /^(?:你好|您好|在吗|哈喽|hi|hello|hey)[呀啊!！。？?\s]*$/i.test(text)) return 'unknown'
-  if (/帮我写|帮我改|代写|润色|改写|再短|短一点|发微信|draft (?:me |a )|rewrite|rephrase|make it shorter/i.test(text)) return 'unknown'
+  if (/代写|(?:^\s*|[，。？！,?!]\s*|请|你|能不能|可以)帮我[写改]|再短|短一点|发微信/.test(text)) return 'unknown'
+  if (/(?:^\s*|请你?|帮忙|能不能|可以|给我|重新|帮我)(?:把.{1,10})?(?:润色|改写)/.test(text)) return 'unknown'
+  if (/draft (?:me |a )|(?:^\s*|\b(?:please|you|help|help me)\s+)(?:rewrite|rephrase)\b|make it shorter/i.test(text)) return 'unknown'
   return 'search'
+}
+
+// A book title or a product name may be in the other language.
+matchQuestion.isChinese = text => {
+  const body = text.replace(/《[^》]+》/g,' ').trim()
+  if (/[吗呢呀嘛][？?！!。]*$/.test(body)) return true
+  if (/^(?:what|why|how|when|who|which|where|is|are|did|do|does|can|could|would|tell me|please|i)\b/i.test(body)) return false
+  const english = body.match(/[a-z]+(?:['’][a-z]+)?/gi)?.length || 0
+  if (!english) return /\p{Script=Han}/u.test(text)
+  const han = body.match(/\p{Script=Han}/gu)?.length || 0
+  return han>0 && (english<3 || han>english)
 }
 
 if (typeof module !== 'undefined') module.exports = matchQuestion
