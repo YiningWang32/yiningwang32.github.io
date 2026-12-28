@@ -24,7 +24,7 @@ function element(parent, tag, text = '', name = '') {
 const recent = []
 let pending
 // Share only the retry time between tabs. Never store the questions or replay them.
-const resetKey = 'desk-ai-resumes-at'
+const resetKey = 'desk-ai-resumes-at-v2'
 let resumeAt = 0
 function dailyLimitActive() {
   try { resumeAt = Number(localStorage.getItem(resetKey)) || resumeAt } catch {}
