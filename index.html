@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="desk-api" content="https://yining-desk.ask-yining.workers.dev/ask">
   <title>Yining Wang</title>
   <meta name="description" content="Yining Wang’s desk. A browser extension, handwritten thoughts and a few personal favorites.">
@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/desk-colors.webp" as="image">
   <link rel="preload" href="assets/notebook-max.webp" as="image">
   <link rel="stylesheet" href="desk.css?v=10">
-  <link rel="stylesheet" href="ask.css?v=9">
+  <link rel="stylesheet" href="ask.css?v=10">
   <script src="type.js" defer></script>
   <script src="writing-index.js?v=7" defer></script>
   <script src="desk.js?v=10" defer></script>
@@ -19,7 +19,8 @@
   <script src="desk-passages.js" defer></script>
   <script src="desk-intent.js?v=12" defer></script>
   <script src="desk-sources.js?v=1" defer></script>
-  <script src="ask.js?v=17" defer></script>
+  <script src="desk-search.js?v=1" defer></script>
+  <script src="ask.js?v=18" defer></script>
 </head>
 <body>
 <header>
@@ -234,22 +235,19 @@
         <h2 id="desk-title">Ask me anything</h2>
         <p>Search is available on the live site.</p>
         <details hidden>
-          <summary>AI answers from my writing</summary>
-          <p id="ai-note">Each search sends your question and up to three recent exchanges to Cloudflare. AI summarizes my published work and can get things wrong. Please leave out private details.</p>
+          <summary>AI can make mistakes</summary>
+          <p id="ai-note">For AI answers, Cloudflare receives your question and up to three recent AI exchanges. AI can make mistakes. If the daily limit is reached, your browser searches my writing instead. Please leave out private details.</p>
         </details>
       </div>
       <button class="restart" hidden aria-label="Start over" title="Start over">↺</button>
       <button class="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="pages">
-      <div class="begin">
-        <p>What’s on your mind?</p>
-        <p>Tell me where you’re stuck, even if you don’t have a question yet. English or 中文.</p>
-      </div>
+      <p class="begin">I’m Yining’s AI. I answer from her blog and project notes, and link back to the originals.</p>
       <div class="transcript" role="log" aria-label="Conversation"></div>
     </div>
     <form class="question-box">
-      <textarea autofocus rows="1" aria-label="Your question" placeholder="Tell me what’s going on…" autocomplete="off" maxlength="400" required></textarea>
+      <textarea autofocus rows="1" aria-label="Your question" placeholder="Ask in English or 中文…" autocomplete="off" maxlength="400" required></textarea>
       <button aria-label="Ask" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
     </form>
   </div>

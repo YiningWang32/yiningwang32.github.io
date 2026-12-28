@@ -67,4 +67,45 @@ function searchWriting(passages, question, context = '') {
   return results.sort((a,b)=>b.score-a.score).slice(0,5)
 }
 
+// Only show original passages. Bilingual captions are search hints, never excerpts.
+searchWriting.related = function (sources, question, cards = {}) {
+  const normalize = text => text.normalize('NFKC').toLowerCase()
+    .replace(/实验班/g,'试验班').replace(/社科(?:试验)?班/g,'社会科学试验班')
+    .replace(/\bnanjing university\b|\bnju\b|南大(?!学)/g,'南京大学')
+    .replace(/\bsocial sciences?\b/g,'社会科学').replace(/\bielts\b/g,'雅思')
+    .replace(/\bprepar(?:ing|e) for\b|准备(?=雅思)/g,'备考')
+    .replace(/\bone\s?page\s?focus\b/g,'一页专注')
+  const lines = Object.values(cards).flatMap(c=>c.lines)
+  const records = sources.map(source=>{
+    const hints = lines.filter(l=>l.title===source.title && source.quote.includes(l.quote))
+      .flatMap(l=>[l.zh,l.en])
+    return {source,title:normalize(source.title),quote:normalize([source.quote,...hints].join('|'))}
+  })
+  const compact = text => text.replace(/[\p{P}\s]+/gu,'')
+  const name = compact(normalize(question))
+  const named = records.filter(r=>{
+    const title = compact(r.title)
+    return r.source.platform==='blog' && (name.includes(title) || (name.length>=4 && title.includes(name)))
+  })
+  const query = normalize(question).replace(/(?:浏览器)?插件|\bbrowser extension\b/g,'浏览器插件')
+    .replace(/仙林(?!校区)/g,'仙林校区').replace(/雅思(?=[\p{Script=Han}])/gu,'雅思 ')
+  // Long questions can bury a distinctive phrase under many unrelated words.
+  const phrases = new Set([...query.matchAll(/(?=([\p{Script=Han}]{4}))|雅思/gu)].map(m=>m[1]||m[0]))
+  const anchors = [...phrases].filter(t=>records.some(r=>r.quote.includes(t)))
+  let ranked = searchWriting(records,query).filter(r=>r.score>=1 ||
+    (r.score>=.7 && anchors.some(t=>r.title.includes(t))))
+  if (!ranked.length && anchors.length) {
+    const rare = anchors.filter(t=>new Set(records.filter(r=>r.quote.includes(t)).map(r=>r.source.url)).size<=3)
+    ranked = searchWriting(records,rare.join(' ')).filter(r=>rare.some(t=>r.quote.includes(t)))
+  }
+  ranked.sort((a,b)=>b.score-a.score || b.source.quote.length-a.source.quote.length)
+  const blogs = named.length ? named : ranked.filter(r=>r.source.platform==='blog')
+  if (!blogs.length) return ranked.slice(0,1).map(r=>r.source)
+  const distinct = new Map()
+  for (const {source} of blogs) {
+    if (!distinct.has(source.url)) distinct.set(source.url,source)
+  }
+  return [...distinct.values()].slice(0,3)
+}
+
 if (typeof module !== 'undefined') module.exports = searchWriting

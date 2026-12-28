@@ -1,7 +1,6 @@
 const dialog = document.querySelector('#phonebook')
 const field = dialog.querySelector('.question-box textarea')
 const send = dialog.querySelector('.question-box button')
-const start = dialog.querySelector('.begin')
 const historyList = dialog.querySelector('.transcript')
 const restart = dialog.querySelector('.restart')
 const endpoint = location.protocol === 'file:' ? '' : document.querySelector('meta[name="desk-api"]').content.trim()
@@ -24,13 +23,31 @@ function element(parent, tag, text = '', name = '') {
 // Only successful searches enter the short conversation history.
 const recent = []
 let pending
+// Share only the retry time between tabs. Never store the questions or replay them.
+const resetKey = 'desk-ai-resumes-at'
+let resumeAt = 0
+function dailyLimitActive() {
+  try { resumeAt = Number(localStorage.getItem(resetKey)) || resumeAt } catch {}
+  const remaining = resumeAt - Date.now()
+  return remaining > 0 && remaining <= 86400000
+}
 async function requestAnswer(question, signal) {
   const response = await fetch(endpoint, {
     method:'POST', headers:{'Content-Type':'application/json'}, redirect:'error',
     credentials:'omit', referrerPolicy:'no-referrer', signal,
     body:JSON.stringify({question,history:recent})
   })
-  if (!response.ok) throw Error(response.headers.get('X-Desk-Limit') || 'Unavailable')
+  if (!response.ok) {
+    const limit = response.headers.get('X-Desk-Limit')
+    if (response.status===429 && (limit==='daily' || limit==='ai-daily')) {
+      const seconds = Number(response.headers.get('Retry-After'))
+      const now = Date.now()
+      resumeAt = now + (seconds>0 && seconds<=86400 ? seconds*1000 : 86400000 - now%86400000)
+      try { localStorage.setItem(resetKey,String(resumeAt)) } catch {}
+      return null
+    }
+    throw Error(limit || 'Unavailable')
+  }
   const data = await response.json()
   if (typeof data?.answer !== 'string' || !data.answer.trim() || data.answer.length > 700) throw Error('No answer')
   return data
@@ -84,6 +101,26 @@ function cite(parent,label,href,title,quotes) {
   else { link.target = '_blank'; link.rel = 'noopener noreferrer' }
 }
 
+function showWriting(turn,response,text,chinese) {
+  const matches = typeof searchWriting==='function' && searchWriting.related
+    ? searchWriting.related(catalogue,text,deskFacts).filter(citationURL) : []
+  response.classList.add('limit')
+  response.textContent = chinese ? '今天的 AI 额度已用完，已切换到原文搜索。' : 'AI has reached its daily limit. I’ve switched to searching my writing.'
+  if (!matches.length) {
+    const prompt = element(turn,'p',chinese ? '没找到相关原文。试试换个关键词，或翻翻我的' : 'No matches. Try another keyword or browse my ')
+    const link = element(prompt,'a',chinese ? '博客 →' : 'blog →')
+    link.href = '#writing'
+    link.onclick = closeDesk
+  }
+  for (const source of matches) {
+    const {title,quote} = source
+    const href = citationURL(source)
+    const row = element(turn,'div','','references match')
+    cite(row,title+(href.startsWith('#')?' →':' ↗'),href,title,[quote])
+    element(row,'blockquote',quote)
+  }
+}
+
 // Render only the verified sentences. A link wraps existing text or sits below the answer.
 function showReply(turn,response,{answer,citations}) {
   const grouped = new Map()
@@ -127,8 +164,7 @@ function cancelAnswer() {
   pending.abort()
   pending = null
   historyList.lastElementChild.remove()
-  start.hidden = Boolean(historyList.childElementCount)
-  restart.hidden = !start.hidden
+  restart.hidden = !historyList.childElementCount
   updateInput()
 }
 async function answer(text,id) {
@@ -137,7 +173,6 @@ async function answer(text,id) {
   let result
   let interrupted = false
   let message = chinese ? '这个我没找到能引用的原文，先不答啦。' : 'I don’t have a source for that, so I’ll pass.'
-  start.hidden = true
   restart.hidden = false
   const turn = element(historyList,'div','','turn')
   const line = element(turn,'div','','outgoing')
@@ -150,12 +185,14 @@ async function answer(text,id) {
   const response = element(turn,'div',chinese ? '让我想想…' : 'Let me think…','reply')
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
-  if (id==='search' && !endpoint) {
+  let localSearch = id==='search' && dailyLimitActive()
+  const tryAI = id==='search' && !localSearch
+  if (tryAI && !endpoint) {
     message = chinese ? '本地预览无法检索原文，请打开在线网站再试。' : 'Search is unavailable in this preview. Please try the live site.'
-  } else if (id==='search' && navigator.onLine===false) {
+  } else if (tryAI && navigator.onLine===false) {
     interrupted = true
     message = chinese ? '现在离线，联网后再试吧。' : 'You’re offline. Please reconnect and try again.'
-  } else if (id==='search') {
+  } else if (tryAI) {
     const request = new AbortController()
     pending = request
     updateInput()
@@ -163,7 +200,8 @@ async function answer(text,id) {
     try {
       const data = await requestAnswer(text,request.signal)
       if (pending !== request) return
-      result = verifiedReply(data,chinese)
+      if (data===null) localSearch = true
+      else result = verifiedReply(data,chinese)
       if (result) {
         recent.push({question:text,answer:result.answer})
         if (recent.length > 3) recent.shift()
@@ -173,15 +211,14 @@ async function answer(text,id) {
       interrupted = true
       message = chinese ? '暂时查不到原文，稍后再试吧。' : 'I can’t check my writing right now. Please try again later.'
       if (error.message==='burst') message = chinese ? '提问有点快，过一分钟再试。' : 'Please wait a minute before asking again.'
-      if (error.message==='daily') message = chinese ? '今天的全站 AI 问答次数已用完，北京时间早上 8 点恢复。' : 'The site’s daily AI limit resets at 08:00 Beijing time.'
-      if (error.message==='ai-daily') message = chinese ? '今天的 AI 免费额度用完了，北京时间早上 8 点恢复。' : 'The free AI allowance resets at 08:00 Beijing time.'
     } finally {
       clearTimeout(timeout)
     }
     pending = null
     updateInput()
   }
-  if (result) showReply(turn,response,result)
+  if (localSearch) showWriting(turn,response,text,chinese)
+  else if (result) showReply(turn,response,result)
   else response.textContent = message
   if (!interrupted) {
     if (!result) recent.length = 0
@@ -205,7 +242,6 @@ restart.onclick = () => {
   historyList.replaceChildren()
   previous = undefined
   restart.hidden = true
-  start.hidden = false
   field.value = ''
   updateInput()
   field.focus({preventScroll:true})
