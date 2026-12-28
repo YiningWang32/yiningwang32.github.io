@@ -165,6 +165,14 @@ function cancelAnswer() {
   restart.hidden = !historyList.childElementCount
   updateInput()
 }
+function smallTalk(text) {
+  const line = text.normalize('NFKC').toLowerCase().replace(/[\s\p{P}~\uFE0F]+/gu,'')
+  if (/^(?:你好|您好|嗨+|哈[喽啰咯]|在吗)[呀啊哇]*[👋😊]*$/u.test(line)) return '嗨～'
+  if (/^(?:hi+|hello+|hey+)[👋😊]*$/u.test(line)) return 'Hey! 👋'
+  if (/^(?:哈{2,}[😂🤣]*|[😂🤣]+)$/u.test(line)) return '哈哈哈'
+  if (/^(?:(?:ha){2,}|lol+)[😂🤣]*$/u.test(line)) return 'Haha 😄'
+}
+
 async function answer(text,id) {
   if (pending) return
   const chinese = matchQuestion.isChinese(text)
@@ -174,12 +182,19 @@ async function answer(text,id) {
   restart.hidden = false
   const turn = element(historyList,'div','','turn')
   const line = element(turn,'div','','outgoing')
+  const area = dialog.querySelector('.pages')
+  const greeting = smallTalk(text)
+  if (greeting) {
+    element(line,'p',text)
+    element(turn,'div',greeting,'reply').lang = chinese ? 'zh-CN' : 'en'
+    area.scrollTop = area.scrollHeight
+    return
+  }
   const mail = element(line,'a','✉')
   mail.title = 'Email me this question'
   mail.setAttribute('aria-label', mail.title)
   mail.href = email + '?subject=Ask%20me%20anything&body=' + encodeURIComponent(text)
   element(line,'p',text)
-  const area = dialog.querySelector('.pages')
   const response = element(turn,'div',chinese ? '让我想想…' : 'Let me think…','reply')
   if (chinese) response.lang = 'zh-CN'
   area.scrollTop = area.scrollHeight
