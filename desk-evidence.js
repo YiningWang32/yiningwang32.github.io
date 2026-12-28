@@ -123,12 +123,12 @@ const deskFacts = {
     "source": "coffee",
     "lines": [
       {
-        "en": "I’d love to talk about AI and product management, education, taking a business global or switching to tech.",
-        "zh": "我想聊 AI 与产品、教育、出海与国际化，还有转码。",
+        "en": "I’d love to talk about AI, education, taking a business global or learning computer science.",
+        "zh": "我想聊 AI、教育、出海与国际化，还有怎么学计算机科学。",
         "title": "Chat",
         "platform": "site",
         "url": "https://yiningwang32.github.io/#coffee",
-        "quote": "Things I’d love to chat about AI & product management Education Going global Switching to tech"
+        "quote": "Things I’d love to chat about AI Education Going global Learning CS"
       }
     ]
   },
