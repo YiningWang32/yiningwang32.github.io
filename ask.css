@@ -19,15 +19,18 @@ body:has(dialog[open]) {overflow:hidden}
 body:has(dialog[open]) .dial {visibility:hidden}
 #phonebook {
   --line:#1b31541e;
-  --gap:clamp(12px,2.4vmin,32px);
-  --inset:max(24px, (100% - clamp(44rem,64vw,68rem)) / 2);
-  position:fixed;inset:0;margin:auto;
+  --gap:24px;--inset:20px;
+  --width:400px;--height:336px;
+  position:fixed;inset:auto;margin:0;container-type:size;
+  right:clamp(var(--gap),var(--right,0px),100% - var(--width) - var(--gap));
+  bottom:clamp(var(--gap),var(--bottom,0px),100dvh - var(--height) - var(--gap));
   border:1px solid #4f412021;box-shadow:2px 6px 0 -2px #f5f0df,0 14px 38px #3b331b24,0 3px 8px #5248230d;
   padding:0;border-radius:4px;background:#fffef8;color:var(--ink);overflow:visible;
-  width:calc(100% - 2 * var(--gap));height:calc(100dvh - 2 * var(--gap));max-width:none;max-height:none;
-  font-size:clamp(1rem,1.15vw,1.25rem)
+  width:var(--width);height:var(--height);
+  max-width:calc(100% - 2 * var(--gap));max-height:calc(100dvh - 2 * var(--gap))
 }
-#phonebook::backdrop {background:#17264826}
+#phonebook:has(.turn) {--height:clamp(336px,66dvh,500px)}
+#phonebook::backdrop {background:#17264810}
 #phonebook::before {
   content:"";position:absolute;top:-12px;left:50%;width:min(28%,170px);height:26px;transform:translateX(-50%) rotate(-4deg);
   background:#f8d97987;clip-path:polygon(0 0,100% 0,98% 24%,100% 50%,98% 78%,100% 100%,0 100%,2% 73%,0 46%,2% 20%);
@@ -35,12 +38,16 @@ body:has(dialog[open]) .dial {visibility:hidden}
 }
 #phonebook svg {fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sheet {display:flex;flex-direction:column;height:100%;overflow:hidden}
-.mast {display:flex;flex:none;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:22px 2.5% 16px}
-.mast i {width:53px;transform:rotate(-9deg);flex-shrink:0}
+.mast {display:flex;flex:none;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:19px 10px 12px 20px;cursor:grab;touch-action:none;user-select:none}
+.mast:active {cursor:grabbing}
+.mast details {cursor:auto;user-select:text}
+.mast .resize {position:absolute;top:0;left:0;width:28px;height:28px;cursor:nwse-resize;color:#91969f}
+.resize svg {width:18px;margin:3px}
+.mast i {width:46px;transform:rotate(-9deg);flex-shrink:0}
 .mast>div {flex:1}
 #desk-title {font-size:1.4em;letter-spacing:-.035em;line-height:1.2}
 .mast p,.mast summary {font-size:.8em;line-height:1.45;color:#636468;margin-top:3px}
-.mast details p {max-width:65ch;max-height:20dvh;overflow:auto}
+.mast details p {max-height:min(5em,18cqh);overflow:auto}
 .mast summary {cursor:pointer;width:fit-content;list-style:none}
 .mast summary::-webkit-details-marker {display:none}
 .mast summary::after {content:" ⓘ"}
@@ -51,14 +58,14 @@ body:has(dialog[open]) .dial {visibility:hidden}
 #phonebook button:active:not(:disabled) {transform:scale(.98)}
 #phonebook .mast button:hover {background:#e3eafd;color:var(--blue)}
 .close svg {width:18px}
-.pages {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(20px,4vh,56px) var(--inset) 12px;scrollbar-width:thin}
+.pages {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px var(--inset) 12px;scrollbar-width:thin}
 .begin {
   width:fit-content;max-width:min(91%,48ch);margin-bottom:1.25em;padding:.75em 1em;
   color:#233a70;background:#edf1fc;border-radius:3px 15px 15px;line-height:1.55;text-wrap:pretty
 }
-.question-box {margin:12px var(--inset) clamp(22px,5vh,64px);display:flex;flex:none;gap:6px;align-items:center;border-bottom:1px solid #91969f;padding:0 0 6px;transition:border-color .15s}
+.question-box {margin:12px var(--inset) 20px;display:flex;flex:none;gap:6px;align-items:center;border-bottom:1px solid #91969f;padding:0 0 6px;transition:border-color .15s}
 .question-box:focus-within {border-color:var(--blue);box-shadow:0 1px var(--blue)}
-.question-box textarea {background:transparent;border:none;outline:none;font:400 1em/1.4 var(--sans);min-width:0;flex:1;color:inherit;resize:none;max-height:min(5.6em,22dvh);padding:0}
+.question-box textarea {background:transparent;border:none;outline:none;font:400 1em/1.4 var(--sans);min-width:0;flex:1;color:inherit;resize:none;max-height:min(5.6em,22cqh);padding:0}
 #phonebook .question-box button {background:var(--blue);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:white}
 #phonebook .question-box button:enabled:hover {background:#0f3ece}
 #phonebook .question-box button:disabled {background:#b3c1eb;cursor:default}
@@ -94,7 +101,10 @@ body:has(dialog[open]) .dial {visibility:hidden}
   .dial span {display:none}
   .reading .dial {top:2px;right:5%;min-height:44px;gap:7px}
   .reading .dial i {width:38px}
-  #phonebook {--inset:16px}
+  #phonebook {--gap:12px}
+}
+@container (max-width:390px) {
+  .sheet {--inset:16px}
   .mast {gap:5px;padding:19px 7px 12px 14px}
   .mast i {width:41px}
   #desk-title {font-size:1.22rem}
@@ -102,10 +112,10 @@ body:has(dialog[open]) .dial {visibility:hidden}
   .pages {padding-block:16px}
   .question-box {margin-block:10px 16px}
 }
-@media (max-width:350px) {
+@container (max-width:330px) {
   .mast:has(.restart:not([hidden])) i {display:none}
 }
-@media (max-height:620px) {
+@container (max-height:330px) {
   .mast {padding-block:16px 9px}
   .pages {padding-block:11px}
   .question-box {margin-block:6px}

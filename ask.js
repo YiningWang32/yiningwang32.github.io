@@ -231,6 +231,27 @@ function closeDesk() {
   dialog.close()
 }
 const dial = document.querySelector('.dial')
+const mast = dialog.querySelector('.mast')
+mast.onpointerdown = start => {
+  if (!start.isPrimary || start.button !== 0 || start.target.closest('button,details')) return
+  const resize = start.target.closest('.resize')
+  const box = dialog.getBoundingClientRect()
+  const gap = parseFloat(getComputedStyle(dialog).getPropertyValue('--gap'))
+  const right = innerWidth - box.right, bottom = innerHeight - box.bottom
+  mast.setPointerCapture(start.pointerId)
+  mast.onpointermove = event => {
+    if (event.pointerId !== start.pointerId) return
+    const dx = start.clientX - event.clientX, dy = start.clientY - event.clientY
+    // Keep the opposite corner fixed even after the viewport clipped a drag.
+    dialog.style.setProperty('--right',(resize ? right : right+dx)+'px')
+    dialog.style.setProperty('--bottom',(resize ? bottom : bottom+dy)+'px')
+    if (resize) {
+      dialog.style.setProperty('--width',Math.max(320,Math.min(600,box.right-gap,box.width+dx))+'px')
+      dialog.style.setProperty('--height',Math.max(300,Math.min(640,box.bottom-gap,box.height+dy))+'px')
+    }
+  }
+  mast.onlostpointercapture = () => { mast.onpointermove = null }
+}
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
 dial.onclick = () => dialog.showModal()
 dialog.querySelector('.close').onclick = closeDesk
