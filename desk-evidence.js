@@ -306,12 +306,12 @@ const deskFacts = {
     "source": "book",
     "lines": [
       {
-        "en": "I keep coming back to Self as Method whenever I feel lost because it changed how I see the world and myself.",
-        "zh": "有点迷茫的时候，我就会翻开《把自己作为方法》，它改变了我看世界、看自己的方式。",
-        "title": "Self as Method",
+        "en": "I recommend 把自己作为方法 (Self as Method). I like its reminder not to pretend to know more than I do.",
+        "zh": "我推荐《把自己作为方法》。它提醒我，不懂的时候可以坦诚承认不懂。",
+        "title": "把自己作为方法",
         "platform": "site",
         "url": "https://yiningwang32.github.io/#self-as-method",
-        "quote": "Self as Method I keep coming back to this book whenever I feel a little lost. This book changed how I see the world, and how I see myself."
+        "quote": "把自己作为方法 不要怕边缘，或者知识不够，把自己的不够、天真真实地体现出来，就会很可爱，不要装腔作势。"
       }
     ]
   },
@@ -319,12 +319,12 @@ const deskFacts = {
     "source": "picks",
     "lines": [
       {
-        "en": "I’d pick Qing Dao Kuai Ma for conversations about what matters to young people.",
+        "en": "I’d pick 轻刀快马 (Qing Dao Kuai Ma) for conversations about what matters to young people.",
         "zh": "想听年轻人在关心什么，我推荐《轻刀快马》。",
-        "title": "Qing Dao Kuai Ma",
+        "title": "轻刀快马",
         "platform": "site",
         "url": "https://yiningwang32.github.io/#qing-dao-kuai-ma",
-        "quote": "Qing Dao Kuai Ma A podcast about what matters to young people."
+        "quote": "轻刀快马 A podcast about what matters to young people."
       }
     ]
   },
@@ -345,12 +345,12 @@ const deskFacts = {
     "source": "picks",
     "lines": [
       {
-        "en": "I’d recommend Qing Dao Kuai Ma if you want to hear what young people care about.",
+        "en": "I’d recommend 轻刀快马 (Qing Dao Kuai Ma) if you want to hear what young people care about.",
         "zh": "想听年轻人在关心什么，我推荐《轻刀快马》。",
-        "title": "Qing Dao Kuai Ma",
+        "title": "轻刀快马",
         "platform": "site",
         "url": "https://yiningwang32.github.io/#qing-dao-kuai-ma",
-        "quote": "Qing Dao Kuai Ma A podcast about what matters to young people."
+        "quote": "轻刀快马 A podcast about what matters to young people."
       }
     ]
   },
