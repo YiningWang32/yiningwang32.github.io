@@ -89,7 +89,6 @@ function cite(parent,label,href,title,quotes) {
   link.href = href
   link.title = title
   if (href.startsWith('#')) link.onclick = () => {
-    closeDesk()
     const target = document.getElementById(href.slice(1))
     if (href==='#coffee' && quotes.some(q=>q.includes('Plan a coffee chat'))) target.querySelector('details').open = true
     if (target.classList.contains('sticky')) {
@@ -110,7 +109,6 @@ function showWriting(turn,response,text,chinese) {
     const prompt = element(turn,'p',chinese ? '没找到相关原文。试试换个关键词，或翻翻我的' : 'No matches. Try another keyword or browse my ')
     const link = element(prompt,'a',chinese ? '博客 →' : 'blog →')
     link.href = '#writing'
-    link.onclick = closeDesk
   }
   for (const source of matches) {
     const {title,quote} = source
@@ -226,10 +224,6 @@ async function answer(text,id) {
   }
   area.scrollTop = turn.offsetTop - area.offsetTop - 10
 }
-function closeDesk() {
-  cancelAnswer()
-  dialog.close()
-}
 const dial = document.querySelector('.dial')
 const mast = dialog.querySelector('.mast')
 mast.onpointerdown = start => {
@@ -253,10 +247,21 @@ mast.onpointerdown = start => {
   mast.onlostpointercapture = () => { mast.onpointermove = null }
 }
 if (matchMedia('(pointer:coarse)').matches) field.removeAttribute('autofocus')
-dial.onclick = () => dialog.showModal()
+// Keep the conversation in this tab when a link would load another page.
+const pageLinks = document.querySelectorAll('main a[href]:not([target],[href^="#"],[href^="mailto:"])')
+dial.onclick = () => {
+  dialog.show()
+  for (const link of pageLinks) link.target = '_blank'
+}
+function closeDesk() {
+  cancelAnswer()
+  dialog.close()
+  for (const link of pageLinks) link.removeAttribute('target')
+}
 dialog.querySelector('.close').onclick = closeDesk
-dialog.onclick = e => {if (e.target === dialog) closeDesk()}
-dialog.oncancel = cancelAnswer
+window.addEventListener('keydown',event => {
+  if (dialog.open && event.key==='Escape' && !event.isComposing && !event.defaultPrevented) closeDesk()
+})
 restart.onclick = () => {
   cancelAnswer()
   recent.length = 0
