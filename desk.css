@@ -138,6 +138,14 @@ article a:hover {text-decoration-style:solid;text-decoration-thickness:2px}
 }
 :is(#picks h2,.timeline) a:is(:hover,:focus-visible,:active)::after {opacity:1}
 article p:last-child {margin-bottom:0}
+#matcha {display:flow-root}
+#matcha h2 span {display:inline-block;font-size:.72em;font-weight:500;letter-spacing:.06em}
+.puff {float:right;width:27%;margin:2rem 0 1rem 1.6rem}
+.puff img {display:block;width:100%;height:auto;filter:drop-shadow(0 8px 6px #46341326)}
+@media (max-width:540px) {
+  .puff {margin:0 0 .5rem .8rem;width:24%}
+  #matcha h2 span {display:block;margin-top:.25em}
+}
 .search {display:block;max-width:490px;margin:1.8rem auto}
 .search img {display:block;width:100%;height:auto;border-radius:99px}
 figure {margin:2rem 0 0}
